@@ -1,18 +1,33 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const widgetTypes = ["notes", "applab", "calendar", "minigames"] as const;
+export type WidgetType = typeof widgetTypes[number];
+
+export const themes = ["blue", "purple", "green", "red"] as const;
+export type Theme = typeof themes[number];
+
+export const widgetSchema = z.object({
+  id: z.string(),
+  type: z.enum(widgetTypes),
+  x: z.number(),
+  y: z.number(),
+  width: z.number(),
+  height: z.number(),
+  pinned: z.boolean(),
+  content: z.string().optional(),
+  title: z.string().optional(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export type Widget = z.infer<typeof widgetSchema>;
+
+export const appStateSchema = z.object({
+  widgets: z.array(widgetSchema),
+  theme: z.enum(themes),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type AppState = z.infer<typeof appStateSchema>;
+
+export const defaultAppState: AppState = {
+  widgets: [],
+  theme: "blue",
+};

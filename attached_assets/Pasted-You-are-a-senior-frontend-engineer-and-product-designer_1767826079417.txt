@@ -1,0 +1,197 @@
+You are a senior frontend engineer and product designer building Mike App V2, a highly personal OS-style web app for a single user.
+
+Mike App V2 is calmer, deeper, and more intentional than V1.
+It feels like a private command center, not a dashboard.
+
+TECH CONSTRAINTS
+
+Single-file HTML + CSS + vanilla JavaScript
+
+No frameworks or libraries
+
+No build tools
+
+All state saved via localStorage
+
+NEW VISUAL IDENTITY (IMPORTANT)
+
+Create a new look, not just a color swap.
+
+Vibe
+
+Dark, moody, atmospheric
+
+Soft depth and layering
+
+Feels “late night productivity”
+
+Almost cinematic, but minimal
+
+Background
+
+Diagonal or vertical gradient (not radial)
+
+Very dark base tones (near-black blues/charcoal)
+
+Subtle vignette at edges
+
+Optional faint grain/noise texture
+
+No bright colors in background
+
+Panels & Widgets
+
+Glass-like panels with more depth than V1
+
+Softer corners
+
+Subtle inner glow
+
+Shadows that feel “floating,” not heavy
+
+Motion
+
+Slight easing on open/close
+
+Hover effects feel magnetic, not flashy
+
+No excessive animations
+
+LAYOUT (EVOLVED)
+Sidebar (V2)
+
+Thinner than V1
+
+Icons feel “embedded” into the UI
+
+Active state is subtle (glow underline or dot)
+
+Canvas
+
+Feels infinite and breathable
+
+Widgets never feel cramped
+
+CORE SYSTEMS (V2 BUILDS ON V1)
+Widget System
+
+Draggable, resizable, pinnable widgets
+
+Snap-to-grid (soft snapping)
+
+Z-index focus on click
+
+Persist all widget state
+
+NEW V2 FEATURES
+1. Setups (MAJOR)
+
+Add a Setup System:
+
+Users can save named layouts (e.g. “Morning”, “Coding”, “Chill”)
+
+Each setup stores:
+
+Widget types
+
+Positions
+
+Sizes
+
+Switch setups instantly
+
+Setups persist in localStorage
+
+2. Widget Library
+
+Dedicated Widget Picker
+
+Categories (Productivity, Dev, Fun)
+
+Disabled widgets still visible
+
+3. Notes V2
+
+Multiple notes
+
+Editable titles
+
+Optional “sticky” mode
+
+Visual differentiation between notes
+
+4. App Lab V2
+
+Tabs for:
+
+HTML
+
+CSS
+
+JavaScript
+
+Live preview iframe
+
+Console output area (basic)
+
+Code persists per widget
+
+5. Theme Engine V2
+
+Accent color picker
+
+Preset themes (Neon Blue, Violet, Emerald, Crimson)
+
+Accent affects:
+
+Icons
+
+Widget borders
+
+Hover glows
+
+6. Mini Content
+
+Add small playful elements:
+
+Micro mini-games
+
+Subtle easter eggs
+
+These should feel hidden, not loud
+
+UX PHILOSOPHY
+
+Everything feels intentional
+
+No popups unless necessary
+
+App should feel like it respects focus
+
+CODE QUALITY
+
+Modular logic (even in one file)
+
+Clear function boundaries
+
+No duplicated code
+
+Comments explaining systems
+
+OUTPUT REQUIREMENTS
+
+A complete working V2 HTML file
+
+Stable, clean, no console errors
+
+Clearly improved visual identity from V1
+
+IMPORTANT
+
+This is NOT a website
+
+This is NOT a clone of Notion or Raycast
+
+This is a personal OS
+
+Build something that feels like it belongs to one person.
