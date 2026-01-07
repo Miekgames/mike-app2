@@ -2,7 +2,10 @@ import { useState, useCallback } from "react";
 import { Sidebar } from "@/components/Sidebar";
 import { NotesWidget } from "@/components/NotesWidget";
 import { AppLabWidget } from "@/components/AppLabWidget";
+import { MiniGameWidget } from "@/components/MiniGameWidget";
 import { WidgetPicker } from "@/components/WidgetPicker";
+import { SetupsModal } from "@/components/SetupsModal";
+import { ThemePanel } from "@/components/ThemePanel";
 import { useAppState } from "@/hooks/useAppState";
 import type { WidgetType, Widget } from "@shared/schema";
 
@@ -11,11 +14,30 @@ function generateId(): string {
 }
 
 export default function MikeApp() {
-  const { widgets, theme, addWidget, updateWidget, removeWidget, bringToFront, cycleTheme } = useAppState();
+  const { 
+    widgets, 
+    theme, 
+    accentHue,
+    setups,
+    activeSetupId,
+    addWidget, 
+    updateWidget, 
+    removeWidget, 
+    bringToFront, 
+    setTheme,
+    setAccentHue,
+    saveSetup,
+    loadSetup,
+    deleteSetup,
+    updateSetup,
+  } = useAppState();
+  
   const [isPickerOpen, setIsPickerOpen] = useState(false);
-  const [preselectedType, setPreselectedType] = useState<"notes" | "applab" | null>(null);
+  const [isSetupsOpen, setIsSetupsOpen] = useState(false);
+  const [isThemeOpen, setIsThemeOpen] = useState(false);
+  const [preselectedType, setPreselectedType] = useState<WidgetType | null>(null);
 
-  const handleOpenPicker = useCallback((type: "notes" | "applab") => {
+  const handleOpenPicker = useCallback((type: "notes" | "applab" | "minigames") => {
     setPreselectedType(type);
     setIsPickerOpen(true);
   }, []);
@@ -27,18 +49,33 @@ export default function MikeApp() {
 
   const handleAddWidget = useCallback((type: WidgetType) => {
     const existingCount = widgets.filter(w => w.type === type).length;
-    const offset = existingCount * 30;
+    const offset = existingCount * 24;
+    
+    const widgetSizes: Record<WidgetType, { width: number; height: number }> = {
+      notes: { width: 360, height: 320 },
+      applab: { width: 720, height: 480 },
+      calendar: { width: 360, height: 400 },
+      minigames: { width: 280, height: 360 },
+    };
+    
+    const widgetTitles: Record<WidgetType, string> = {
+      notes: `Note ${existingCount + 1}`,
+      applab: `App Lab ${existingCount + 1}`,
+      calendar: `Calendar`,
+      minigames: `Tic-Tac-Toe`,
+    };
     
     const newWidget: Widget = {
       id: generateId(),
       type,
-      x: 50 + offset,
-      y: 50 + offset,
-      width: type === "applab" ? 800 : 400,
-      height: type === "applab" ? 500 : 350,
+      x: 40 + offset,
+      y: 40 + offset,
+      width: widgetSizes[type].width,
+      height: widgetSizes[type].height,
       pinned: false,
       content: "",
-      title: type === "notes" ? `Note ${existingCount + 1}` : `App Lab ${existingCount + 1}`,
+      title: widgetTitles[type],
+      sticky: false,
     };
     
     addWidget(newWidget);
@@ -70,6 +107,17 @@ export default function MikeApp() {
             zIndex={zIndex}
           />
         );
+      case "minigames":
+        return (
+          <MiniGameWidget
+            key={widget.id}
+            widget={widget}
+            onUpdate={updateWidget}
+            onRemove={removeWidget}
+            onFocus={bringToFront}
+            zIndex={zIndex}
+          />
+        );
       default:
         return null;
     }
@@ -77,13 +125,13 @@ export default function MikeApp() {
 
   return (
     <div
-      className="fixed inset-0 overflow-hidden"
+      className="fixed inset-0 overflow-hidden noise-bg vignette"
       style={{
         background: `
-          linear-gradient(135deg, 
-            hsl(230 20% 8%) 0%, 
-            hsl(240 15% 12%) 50%, 
-            hsl(250 20% 10%) 100%
+          linear-gradient(165deg, 
+            hsl(230 22% 5%) 0%, 
+            hsl(235 20% 8%) 40%, 
+            hsl(240 18% 6%) 100%
           )
         `,
       }}
@@ -93,12 +141,12 @@ export default function MikeApp() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background: `
-            radial-gradient(ellipse 80% 50% at 20% 40%, 
-              hsl(var(--neon-hue) 60% 20% / 0.15) 0%, 
-              transparent 50%
+            linear-gradient(135deg, 
+              hsl(var(--neon-hue) 40% 15% / 0.08) 0%, 
+              transparent 40%
             ),
-            radial-gradient(ellipse 60% 40% at 80% 60%, 
-              hsl(var(--neon-hue) 80% 30% / 0.1) 0%, 
+            linear-gradient(225deg, 
+              hsl(var(--neon-hue) 50% 20% / 0.05) 0%, 
               transparent 50%
             )
           `,
@@ -107,36 +155,41 @@ export default function MikeApp() {
 
       <Sidebar
         onOpenPicker={handleOpenPicker}
-        onCycleTheme={cycleTheme}
+        onCycleTheme={() => setIsThemeOpen(true)}
+        onOpenSetups={() => setIsSetupsOpen(true)}
         theme={theme}
       />
 
-      <main className="ml-16 h-full relative" data-testid="canvas">
+      <main className="ml-14 h-full relative" data-testid="canvas">
         {widgets.length === 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center animate-fade-in">
             <div
-              className="w-20 h-20 rounded-2xl flex items-center justify-center mb-6"
+              className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5"
               style={{
-                background: "rgba(255, 255, 255, 0.03)",
-                border: "1px solid rgba(255, 255, 255, 0.08)",
+                background: `linear-gradient(135deg, hsl(var(--neon-hue) 40% 12%), hsl(var(--neon-hue) 30% 8%))`,
+                border: "1px solid rgba(255, 255, 255, 0.06)",
+                boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.03)",
               }}
             >
-              <span className="text-4xl" style={{ color: "var(--neon-color)", textShadow: "var(--neon-glow)" }}>
+              <span 
+                className="text-2xl font-bold" 
+                style={{ color: "var(--neon-color)", textShadow: "var(--neon-glow-subtle)" }}
+              >
                 M
               </span>
             </div>
-            <h1 className="text-2xl font-semibold text-white/80 mb-2">Welcome to Mike App</h1>
-            <p className="text-white/40 max-w-md mb-8">
-              Your personal OS-style dashboard. Click on the sidebar icons to add widgets to your workspace.
+            <h1 className="text-xl font-semibold text-white/75 mb-2">Mike App V2</h1>
+            <p className="text-white/35 max-w-sm text-sm mb-8">
+              Your personal command center. A calm space for focus.
             </p>
-            <div className="flex gap-4">
+            <div className="flex gap-3">
               <button
                 onClick={() => handleOpenPicker("notes")}
-                className="px-5 py-2.5 rounded-lg font-medium transition-all duration-200"
+                className="px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 magnetic-hover"
                 style={{
-                  background: "var(--neon-color)",
+                  background: `linear-gradient(135deg, hsl(var(--neon-hue) 60% 45%), hsl(var(--neon-hue) 70% 40%))`,
                   color: "white",
-                  boxShadow: "var(--neon-glow)",
+                  boxShadow: "var(--neon-glow-subtle), 0 4px 12px rgba(0, 0, 0, 0.3)",
                 }}
                 data-testid="button-add-notes"
               >
@@ -144,11 +197,11 @@ export default function MikeApp() {
               </button>
               <button
                 onClick={() => handleOpenPicker("applab")}
-                className="px-5 py-2.5 rounded-lg font-medium transition-all duration-200 hover:bg-white/10"
+                className="px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 magnetic-hover"
                 style={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
-                  color: "white",
+                  background: "rgba(255, 255, 255, 0.04)",
+                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                  color: "white/80",
                 }}
                 data-testid="button-add-applab"
               >
@@ -166,6 +219,26 @@ export default function MikeApp() {
         onClose={handleClosePicker}
         onSelectWidget={handleAddWidget}
         preselectedType={preselectedType}
+      />
+
+      <SetupsModal
+        isOpen={isSetupsOpen}
+        onClose={() => setIsSetupsOpen(false)}
+        setups={setups}
+        activeSetupId={activeSetupId}
+        onSaveSetup={saveSetup}
+        onLoadSetup={loadSetup}
+        onDeleteSetup={deleteSetup}
+        onUpdateSetup={updateSetup}
+      />
+
+      <ThemePanel
+        isOpen={isThemeOpen}
+        onClose={() => setIsThemeOpen(false)}
+        currentTheme={theme}
+        currentHue={accentHue}
+        onSetTheme={setTheme}
+        onSetHue={setAccentHue}
       />
     </div>
   );

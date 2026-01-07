@@ -10,12 +10,16 @@ interface WidgetProps {
   children: React.ReactNode;
   title: string;
   zIndex: number;
+  onTitleChange?: (title: string) => void;
+  sticky?: boolean;
 }
 
-export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, zIndex }: WidgetProps) {
+export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, zIndex, onTitleChange, sticky }: WidgetProps) {
   const widgetRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [editedTitle, setEditedTitle] = useState(title);
   const dragOffset = useRef({ x: 0, y: 0 });
   const resizeStart = useRef({ x: 0, y: 0, width: 0, height: 0 });
 
@@ -51,14 +55,17 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
 
     const handleMouseMove = (e: MouseEvent) => {
       if (isDragging) {
-        const newX = Math.max(0, e.clientX - dragOffset.current.x - 64);
+        const newX = Math.max(0, e.clientX - dragOffset.current.x - 56);
         const newY = Math.max(0, e.clientY - dragOffset.current.y);
-        onUpdate(widget.id, { x: newX, y: newY });
+        const gridSize = 8;
+        const snappedX = Math.round(newX / gridSize) * gridSize;
+        const snappedY = Math.round(newY / gridSize) * gridSize;
+        onUpdate(widget.id, { x: snappedX, y: snappedY });
       } else if (isResizing) {
         const deltaX = e.clientX - resizeStart.current.x;
         const deltaY = e.clientY - resizeStart.current.y;
-        const newWidth = Math.max(300, resizeStart.current.width + deltaX);
-        const newHeight = Math.max(200, resizeStart.current.height + deltaY);
+        const newWidth = Math.max(280, resizeStart.current.width + deltaX);
+        const newHeight = Math.max(180, resizeStart.current.height + deltaY);
         onUpdate(widget.id, { width: newWidth, height: newHeight });
       }
     };
@@ -81,58 +88,101 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
     onUpdate(widget.id, { pinned: !widget.pinned });
   }, [widget.id, widget.pinned, onUpdate]);
 
+  const handleTitleDoubleClick = useCallback(() => {
+    if (onTitleChange) {
+      setIsEditingTitle(true);
+      setEditedTitle(title);
+    }
+  }, [onTitleChange, title]);
+
+  const handleTitleSubmit = useCallback(() => {
+    if (onTitleChange && editedTitle.trim()) {
+      onTitleChange(editedTitle.trim());
+    }
+    setIsEditingTitle(false);
+  }, [onTitleChange, editedTitle]);
+
+  const handleTitleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleTitleSubmit();
+    } else if (e.key === "Escape") {
+      setIsEditingTitle(false);
+      setEditedTitle(title);
+    }
+  }, [handleTitleSubmit, title]);
+
   return (
     <div
       ref={widgetRef}
-      className="absolute flex flex-col overflow-hidden"
+      className="absolute flex flex-col overflow-hidden animate-fade-in"
       style={{
-        left: widget.x + 64,
+        left: widget.x + 56,
         top: widget.y,
         width: widget.width,
         height: widget.height,
-        background: "rgba(20, 22, 35, 0.75)",
-        backdropFilter: "blur(20px)",
-        border: "1px solid rgba(255, 255, 255, 0.1)",
-        borderRadius: "12px",
-        boxShadow: isDragging || isResizing ? "var(--neon-glow-strong)" : "0 8px 32px rgba(0, 0, 0, 0.4)",
-        transition: isDragging || isResizing ? "none" : "box-shadow 0.2s ease",
+        background: "rgba(10, 12, 20, 0.85)",
+        backdropFilter: "blur(24px)",
+        border: `1px solid ${sticky ? 'hsl(var(--neon-hue) 60% 30% / 0.4)' : 'rgba(255, 255, 255, 0.06)'}`,
+        borderRadius: "16px",
+        boxShadow: isDragging || isResizing 
+          ? "var(--neon-glow-strong), 0 16px 48px rgba(0, 0, 0, 0.5)" 
+          : `0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.03)${sticky ? ', 0 0 20px hsl(var(--neon-hue) 50% 30% / 0.15)' : ''}`,
+        transition: isDragging || isResizing ? "none" : "box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
         zIndex: isDragging || isResizing ? 1000 : zIndex,
       }}
       data-testid={`widget-${widget.id}`}
     >
       <div
         className={`
-          flex items-center gap-2 px-3 py-2 border-b border-white/10
+          flex items-center gap-2 px-3 py-2 border-b
           ${widget.pinned ? "" : "cursor-move"}
         `}
         onMouseDown={handleMouseDown}
         style={{
-          background: "rgba(255, 255, 255, 0.03)",
+          background: "rgba(255, 255, 255, 0.02)",
+          borderColor: "rgba(255, 255, 255, 0.05)",
         }}
         data-testid={`widget-header-${widget.id}`}
       >
         {!widget.pinned && (
-          <GripVertical className="w-4 h-4 text-white/30" />
+          <GripVertical className="w-3.5 h-3.5 text-white/20" />
         )}
-        <span className="flex-1 text-sm font-medium text-white/80 truncate">
-          {title}
-        </span>
+        {isEditingTitle ? (
+          <input
+            type="text"
+            value={editedTitle}
+            onChange={(e) => setEditedTitle(e.target.value)}
+            onBlur={handleTitleSubmit}
+            onKeyDown={handleTitleKeyDown}
+            autoFocus
+            className="flex-1 text-sm font-medium bg-transparent border-none outline-none text-white/90 px-0"
+            data-testid={`input-title-${widget.id}`}
+          />
+        ) : (
+          <span 
+            className="flex-1 text-sm font-medium text-white/70 truncate"
+            onDoubleClick={handleTitleDoubleClick}
+            title={onTitleChange ? "Double-click to edit" : undefined}
+          >
+            {title}
+          </span>
+        )}
         <button
           onClick={togglePin}
-          className="w-7 h-7 rounded-md flex items-center justify-center transition-all duration-200 hover:bg-white/10"
-          style={{ color: widget.pinned ? "var(--neon-color)" : "rgba(255, 255, 255, 0.4)" }}
+          className="w-6 h-6 rounded-md flex items-center justify-center transition-all duration-200 hover:bg-white/5"
+          style={{ color: widget.pinned ? "var(--neon-color)" : "rgba(255, 255, 255, 0.3)" }}
           data-testid={`button-pin-${widget.id}`}
           title={widget.pinned ? "Unpin" : "Pin"}
         >
-          {widget.pinned ? <Pin className="w-4 h-4" /> : <PinOff className="w-4 h-4" />}
+          {widget.pinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
         </button>
         <button
           onClick={() => onRemove(widget.id)}
-          className="w-7 h-7 rounded-md flex items-center justify-center text-white/40 transition-all duration-200 hover:bg-red-500/20 hover:text-red-400"
+          className="w-6 h-6 rounded-md flex items-center justify-center text-white/30 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400"
           data-testid={`button-close-${widget.id}`}
           title="Close"
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
@@ -142,13 +192,12 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
 
       {!widget.pinned && (
         <div
-          className="absolute bottom-0 right-0 w-5 h-5 cursor-se-resize flex items-center justify-center"
+          className="absolute bottom-1 right-1 w-4 h-4 cursor-se-resize flex items-center justify-center opacity-30 hover:opacity-60 transition-opacity"
           onMouseDown={handleResizeStart}
-          style={{ color: "rgba(255, 255, 255, 0.3)" }}
           data-testid={`resize-handle-${widget.id}`}
         >
-          <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
-            <path d="M9 1v8H1" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" className="text-white">
+            <path d="M7 1v6H1" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
           </svg>
         </div>
       )}

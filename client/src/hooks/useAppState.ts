@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import type { Widget, Theme, AppState } from "@shared/schema";
-import { defaultAppState, themes, appStateSchema } from "@shared/schema";
+import type { Widget, Theme, AppState, Setup } from "@shared/schema";
+import { defaultAppState, themes, appStateSchema, themeHues } from "@shared/schema";
 
-const STORAGE_KEY = "mike-app-state";
+const STORAGE_KEY = "mike-app-state-v2";
 
 function loadState(): AppState {
   try {
@@ -38,7 +38,9 @@ export function useAppState() {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", state.theme);
-  }, [state.theme]);
+    const hue = state.accentHue ?? themeHues[state.theme];
+    document.documentElement.style.setProperty("--neon-hue", String(hue));
+  }, [state.theme, state.accentHue]);
 
   const addWidget = useCallback((widget: Widget) => {
     setState((prev) => ({
@@ -79,22 +81,89 @@ export function useAppState() {
     setState((prev) => {
       const currentIndex = themes.indexOf(prev.theme);
       const nextIndex = (currentIndex + 1) % themes.length;
-      return { ...prev, theme: themes[nextIndex] };
+      const newTheme = themes[nextIndex];
+      return { 
+        ...prev, 
+        theme: newTheme,
+        accentHue: themeHues[newTheme],
+      };
     });
   }, []);
 
   const setTheme = useCallback((theme: Theme) => {
-    setState((prev) => ({ ...prev, theme }));
+    setState((prev) => ({ 
+      ...prev, 
+      theme,
+      accentHue: themeHues[theme],
+    }));
+  }, []);
+
+  const setAccentHue = useCallback((hue: number) => {
+    setState((prev) => ({ ...prev, accentHue: hue }));
+  }, []);
+
+  const saveSetup = useCallback((name: string) => {
+    const id = Math.random().toString(36).substring(2, 15);
+    setState((prev) => {
+      const newSetup: Setup = {
+        id,
+        name,
+        widgets: prev.widgets.map(w => ({ ...w })),
+      };
+      return {
+        ...prev,
+        setups: [...(prev.setups || []), newSetup],
+        activeSetupId: id,
+      };
+    });
+    return id;
+  }, []);
+
+  const loadSetup = useCallback((id: string) => {
+    setState((prev) => {
+      const setup = prev.setups?.find(s => s.id === id);
+      if (!setup) return prev;
+      return {
+        ...prev,
+        widgets: setup.widgets.map(w => ({ ...w })),
+        activeSetupId: id,
+      };
+    });
+  }, []);
+
+  const deleteSetup = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      setups: prev.setups?.filter(s => s.id !== id) || [],
+      activeSetupId: prev.activeSetupId === id ? undefined : prev.activeSetupId,
+    }));
+  }, []);
+
+  const updateSetup = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      setups: prev.setups?.map(s => 
+        s.id === id ? { ...s, widgets: prev.widgets.map(w => ({ ...w })) } : s
+      ) || [],
+    }));
   }, []);
 
   return {
     widgets: state.widgets,
     theme: state.theme,
+    accentHue: state.accentHue ?? themeHues[state.theme],
+    setups: state.setups || [],
+    activeSetupId: state.activeSetupId,
     addWidget,
     updateWidget,
     removeWidget,
     bringToFront,
     cycleTheme,
     setTheme,
+    setAccentHue,
+    saveSetup,
+    loadSetup,
+    deleteSetup,
+    updateSetup,
   };
 }

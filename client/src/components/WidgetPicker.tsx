@@ -1,130 +1,124 @@
-import { FileText, FlaskConical, Calendar, Gamepad2, X } from "lucide-react";
+import { useCallback } from "react";
+import { X, FileText, FlaskConical, Calendar, Gamepad2 } from "lucide-react";
 import type { WidgetType } from "@shared/schema";
+import { widgetCategories } from "@shared/schema";
 
 interface WidgetPickerProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectWidget: (type: WidgetType) => void;
-  preselectedType?: "notes" | "applab" | null;
+  preselectedType: WidgetType | null;
 }
 
-const widgetOptions = [
-  { 
-    type: "notes" as const, 
-    icon: FileText, 
-    label: "Notes", 
-    description: "Quick notes and thoughts",
-    enabled: true 
-  },
-  { 
-    type: "applab" as const, 
-    icon: FlaskConical, 
-    label: "App Lab", 
-    description: "HTML/CSS/JS experiments",
-    enabled: true 
-  },
-  { 
-    type: "calendar" as const, 
-    icon: Calendar, 
-    label: "Calendar", 
-    description: "Coming soon",
-    enabled: false 
-  },
-  { 
-    type: "minigames" as const, 
-    icon: Gamepad2, 
-    label: "Mini-Games", 
-    description: "Coming soon",
-    enabled: false 
-  },
-];
+const widgetInfo: Record<WidgetType, { icon: typeof FileText; label: string; description: string; enabled: boolean }> = {
+  notes: { icon: FileText, label: "Notes", description: "Quick notes with editable titles", enabled: true },
+  applab: { icon: FlaskConical, label: "App Lab", description: "HTML/CSS/JS playground with live preview", enabled: true },
+  calendar: { icon: Calendar, label: "Calendar", description: "Coming soon", enabled: false },
+  minigames: { icon: Gamepad2, label: "Tic-Tac-Toe", description: "A classic mini-game to relax", enabled: true },
+};
+
+const categoryLabels = {
+  productivity: "Productivity",
+  dev: "Development",
+  fun: "Fun",
+};
 
 export function WidgetPicker({ isOpen, onClose, onSelectWidget, preselectedType }: WidgetPickerProps) {
-  if (!isOpen) return null;
-
-  const handleSelect = (type: WidgetType, enabled: boolean) => {
-    if (enabled) {
+  const handleSelect = useCallback((type: WidgetType) => {
+    if (widgetInfo[type].enabled) {
       onSelectWidget(type);
-      onClose();
     }
-  };
+  }, [onSelectWidget]);
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
+  if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[2000] flex items-center justify-center"
-      style={{
-        background: "rgba(0, 0, 0, 0.6)",
-        backdropFilter: "blur(8px)",
-      }}
-      onClick={handleBackdropClick}
+      className="fixed inset-0 z-[1001] flex items-center justify-center"
+      onClick={onClose}
       data-testid="widget-picker-overlay"
     >
       <div
-        className="relative w-full max-w-lg mx-4 p-6 rounded-2xl"
+        className="absolute inset-0"
+        style={{ background: "rgba(0, 0, 0, 0.7)", backdropFilter: "blur(4px)" }}
+      />
+
+      <div
+        className="relative w-[440px] max-h-[80vh] overflow-hidden animate-fade-in"
         style={{
-          background: "rgba(25, 28, 42, 0.95)",
-          border: "1px solid rgba(255, 255, 255, 0.1)",
-          boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5), var(--neon-glow)",
+          background: "rgba(12, 14, 22, 0.95)",
+          backdropFilter: "blur(24px)",
+          border: "1px solid rgba(255, 255, 255, 0.08)",
+          borderRadius: "20px",
+          boxShadow: "0 24px 64px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.03)",
         }}
+        onClick={(e) => e.stopPropagation()}
         data-testid="widget-picker-modal"
       >
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-lg flex items-center justify-center text-white/40 transition-all duration-200 hover:bg-white/10 hover:text-white/70"
-          data-testid="button-close-picker"
+        <div
+          className="flex items-center justify-between px-5 py-4 border-b"
+          style={{ borderColor: "rgba(255, 255, 255, 0.06)" }}
         >
-          <X className="w-5 h-5" />
-        </button>
+          <h2 className="text-base font-semibold text-white/90">Add Widget</h2>
+          <button
+            onClick={onClose}
+            className="w-7 h-7 rounded-md flex items-center justify-center text-white/40 transition-all duration-200 hover:bg-white/5 hover:text-white/70"
+            data-testid="button-close-picker"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-        <h2 className="text-xl font-semibold text-white mb-2">Add Widget</h2>
-        <p className="text-white/50 text-sm mb-6">Choose a widget to add to your workspace</p>
+        <div className="p-4 overflow-y-auto max-h-[60vh]">
+          {Object.entries(widgetCategories).map(([category, types]) => (
+            <div key={category} className="mb-5 last:mb-0">
+              <h3 className="text-xs font-medium text-white/40 uppercase tracking-wider mb-2 px-1">
+                {categoryLabels[category as keyof typeof categoryLabels]}
+              </h3>
+              <div className="space-y-1.5">
+                {types.map((type) => {
+                  const info = widgetInfo[type as WidgetType];
+                  const Icon = info.icon;
+                  const isPreselected = preselectedType === type;
 
-        <div className="grid grid-cols-2 gap-3">
-          {widgetOptions.map((option) => {
-            const Icon = option.icon;
-            const isHighlighted = preselectedType === option.type;
-
-            return (
-              <button
-                key={option.type}
-                onClick={() => handleSelect(option.type, option.enabled)}
-                disabled={!option.enabled}
-                className={`
-                  p-4 rounded-xl text-left transition-all duration-200 group
-                  ${option.enabled 
-                    ? "cursor-pointer hover:bg-white/10" 
-                    : "cursor-not-allowed opacity-40"
-                  }
-                  ${isHighlighted ? "ring-2" : ""}
-                `}
-                style={{
-                  background: isHighlighted ? "rgba(var(--neon-hue), 100%, 60%, 0.1)" : "rgba(255, 255, 255, 0.03)",
-                  border: "1px solid rgba(255, 255, 255, 0.08)",
-                  ringColor: option.enabled ? "var(--neon-color)" : "transparent",
-                }}
-                data-testid={`picker-${option.type}`}
-              >
-                <div 
-                  className="w-10 h-10 rounded-lg flex items-center justify-center mb-3 transition-all duration-200"
-                  style={{
-                    background: option.enabled ? "rgba(255, 255, 255, 0.05)" : "transparent",
-                    color: option.enabled ? "var(--neon-color)" : "rgba(255, 255, 255, 0.3)",
-                    boxShadow: option.enabled && isHighlighted ? "var(--neon-glow)" : "none",
-                  }}
-                >
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-medium text-white/90 mb-1">{option.label}</h3>
-                <p className="text-xs text-white/40">{option.description}</p>
-              </button>
-            );
-          })}
+                  return (
+                    <button
+                      key={type}
+                      onClick={() => handleSelect(type as WidgetType)}
+                      disabled={!info.enabled}
+                      className={`
+                        w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left
+                        transition-all duration-200
+                        ${info.enabled ? "cursor-pointer" : "cursor-not-allowed opacity-40"}
+                        ${isPreselected ? "" : info.enabled ? "hover:bg-white/5" : ""}
+                      `}
+                      style={{
+                        background: isPreselected ? "hsl(var(--neon-hue) 40% 15% / 0.5)" : "transparent",
+                        border: isPreselected ? "1px solid hsl(var(--neon-hue) 60% 40% / 0.4)" : "1px solid transparent",
+                      }}
+                      data-testid={`picker-${type}`}
+                    >
+                      <div
+                        className="w-10 h-10 rounded-lg flex items-center justify-center"
+                        style={{
+                          background: info.enabled ? "hsl(var(--neon-hue) 30% 15% / 0.5)" : "rgba(255, 255, 255, 0.03)",
+                        }}
+                      >
+                        <Icon
+                          className="w-5 h-5"
+                          style={{ color: info.enabled ? "var(--neon-color)" : "rgba(255, 255, 255, 0.25)" }}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium text-white/85">{info.label}</div>
+                        <div className="text-xs text-white/40 truncate">{info.description}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

@@ -1,0 +1,236 @@
+Build a personal OS-style web app called “Mike App V3”.
+This is NOT a generic dashboard — it should feel like a minimal neon personal operating system made for one individual user.
+
+🎨 CORE VIBE
+
+Dark mode by default
+
+Minimal, smooth, futuristic
+
+Neon accents (NOT just blue — full color theming)
+
+Soft glow, glassmorphism, subtle blur
+
+60fps animations, easing everywhere
+
+Looks good on mobile first, scales to desktop
+
+📱 PLATFORM
+
+Mobile-first responsive design
+
+Works as a PWA
+
+Touch-friendly gestures
+
+Sidebar collapses into bottom dock on mobile
+
+Offline support (notes + settings)
+
+🧠 ARCHITECTURE RULES
+
+Widget-based system
+
+Widgets are draggable, resizable, pinnable
+
+Widget Picker UI (like an app launcher)
+
+Widgets persist via local storage
+
+Modular: adding a widget = one file
+
+No hardcoding layouts
+
+🧩 10 CORE WIDGETS
+
+Notes Widget
+
+Multiple notes
+
+Rename, pin, autosave
+
+Markdown support
+
+Quick sticky mode
+
+Clock Widget
+
+Digital + analog toggle
+
+Timezone support
+
+Neon glow synced to theme
+
+Weather Widget
+
+Current + hourly
+
+Animated icons
+
+Uses location (optional)
+
+Calendar Widget
+
+Daily agenda
+
+Add/edit events
+
+Highlight “today”
+
+Sync-ready architecture
+
+Motivation Widget
+
+Daily quote
+
+Streak counter
+
+Morning mode integration
+
+Mini Tasks Widget
+
+Quick todos
+
+Swipe to complete
+
+Daily reset option
+
+Mini Game Widget
+
+Simple games (clicker, reflex, idle)
+
+Pausable
+
+Zero ads, just vibes
+
+Music / Focus Widget
+
+Lo-fi / ambient sounds
+
+Focus timer
+
+Visualizer glow
+
+System Status Widget
+
+App uptime
+
+Active widgets
+
+Performance stats (fake OS vibes)
+
+App Lab Widget
+
+Code editor (HTML/CSS/JS)
+
+Live preview iframe
+
+Save projects
+
+Error highlighting
+
+Sandbox-safe execution
+
+⚙️ 10 CORE FEATURES
+
+Theme Engine
+
+Color picker
+
+Accent glow
+
+Background gradients
+
+Per-widget color override
+
+Setup Presets
+
+Morning / Night / Focus / Custom
+
+Auto-arranges widgets
+
+One-tap switch
+
+Widget Pinning
+
+Lock position
+
+Always-on-top mode
+
+Widget Search
+
+Type to find widgets fast
+
+Smooth Animations
+
+Open, close, drag, snap
+
+No jank allowed
+
+Offline Mode
+
+Notes + setups still work
+
+Mini OS Sounds
+
+Toggleable
+
+Subtle UI clicks
+
+Privacy First
+
+No accounts required
+
+Local-only storage
+
+Keyboard + Gesture Support
+
+Power-user friendly
+
+Future Plugin Support
+
+Widgets can be added later without refactor
+
+🧪 10 NEW CONTENT IDEAS (V3 EXTRAS)
+
+Neon animated backgrounds
+
+Easter eggs (secret clicks, hidden widgets)
+
+Achievements for usage streaks
+
+Secret “Dev Mode”
+
+Fake terminal widget
+
+Mood-based themes
+
+Time-of-day UI shifts
+
+Widget focus mode (everything else fades)
+
+Custom widget icons (emoji + SVG)
+
+Mobile haptic feedback
+
+🚫 DESIGN RULES
+
+NO generic UI kits
+
+NO boring flat layouts
+
+NO clutter
+
+NO ads
+
+NO login wall
+
+🎯 END RESULT
+
+The app should feel like:
+
+“A personal operating system you open every day — calm, powerful, and kinda addictive.”
+
+Make it clean.
+Make it smooth.
+Make it feel alive.
