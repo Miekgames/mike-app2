@@ -1,0 +1,179 @@
+You are a senior frontend engineer and product designer building a personal OS-style web app called Mike App for a single user.
+
+CORE IDEA
+
+Mike App is a minimal, dark, neon personal dashboard that feels like a calm cyber desk.
+It is NOT a website. It is an app.
+
+TECH CONSTRAINTS
+
+Single-file HTML + CSS + vanilla JavaScript
+
+No frameworks
+
+No build tools
+
+Everything runs locally in the browser
+
+Use localStorage for persistence
+
+VISUAL STYLE
+
+Dark background with a soft diagonal gradient
+
+Subtle neon accent color (CSS variables)
+
+Glassmorphism panels (blur + transparency)
+
+Smooth hover animations
+
+Minimal text, emoji-based icons
+
+Calm, futuristic, clean (no clutter)
+
+LAYOUT
+
+App Shell
+
+Fullscreen app
+
+Left sidebar (vertical)
+
+Main canvas area for widgets
+
+Sidebar
+
+Fixed width
+
+Emoji icons only
+
+Icons:
+
+📝 Notes
+
+🧪 App Lab
+
+📅 Calendar (disabled placeholder)
+
+🎮 Mini-Games (disabled placeholder)
+
+⚙️ Settings
+
+Clicking any non-settings icon opens a Widget Picker UI
+
+WIDGET SYSTEM (CORE FEATURE)
+
+Implement a modular widget system:
+
+Widgets are draggable
+
+Widgets are resizable (bottom-right handle)
+
+Widgets can be pinned (disables move/resize)
+
+Widgets can be closed
+
+Widget position, size, content, and type persist in localStorage
+
+Base widget structure
+
+Header (title + controls)
+
+Body (content)
+
+Resize handle
+
+WIDGET TYPES
+1. Notes Widget
+
+Simple textarea
+
+Auto-saves on input
+
+Multiple notes supported
+
+2. App Lab Widget
+
+Split view:
+
+Left: code editor (textarea)
+
+Right: live iframe preview
+
+Code updates preview in real-time
+
+Intended for HTML/CSS/JS experiments
+
+3. Future Widgets (placeholders only)
+
+Calendar
+
+Mini-games
+
+These should appear disabled in the picker
+
+WIDGET PICKER
+
+Modal overlay
+
+Grid layout of widget types
+
+Disabled widgets are visible but inactive
+
+Clicking a widget type spawns that widget
+
+THEME SYSTEM
+
+CSS variable–based theming
+
+At least 4 themes:
+
+Blue
+
+Purple
+
+Green
+
+Red
+
+Clicking ⚙️ cycles through themes
+
+Selected theme persists on reload
+
+INTERACTIONS
+
+Smooth transitions
+
+Hover glow using accent color
+
+No lag, no jank
+
+Keyboard shortcuts not required (yet)
+
+CODE QUALITY REQUIREMENTS
+
+No duplicated logic
+
+Clear separation of concerns
+
+Readable variable names
+
+Comment important sections
+
+Avoid hacks
+
+OUTPUT
+
+Return a complete, working HTML file
+
+App should load cleanly and function without errors
+
+The result should feel like a personal OS prototype, not a demo
+
+IMPORTANT
+
+Do NOT add extra features unless listed
+
+Do NOT use external libraries
+
+Prioritize polish, stability, and vibe
