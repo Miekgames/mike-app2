@@ -17,6 +17,8 @@ const themeLabels: Record<Theme, string> = {
   "violet": "Violet",
   "emerald": "Emerald",
   "crimson": "Crimson",
+  "amber": "Amber",
+  "rose": "Rose",
 };
 
 export function ThemePanel({
@@ -76,7 +78,7 @@ export function ThemePanel({
 
         <div className="p-4">
           <h3 className="text-xs font-medium text-white/40 uppercase tracking-wider mb-3">Presets</h3>
-          <div className="grid grid-cols-2 gap-2 mb-6">
+          <div className="grid grid-cols-3 gap-2 mb-6">
             {themes.map((theme) => {
               const isActive = currentTheme === theme;
               const hue = themeHues[theme];

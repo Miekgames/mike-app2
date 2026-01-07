@@ -1,12 +1,24 @@
 import { z } from "zod";
 
-export const widgetTypes = ["notes", "applab", "calendar", "minigames"] as const;
+export const widgetTypes = [
+  "notes", 
+  "applab", 
+  "calendar", 
+  "minigames",
+  "clock",
+  "weather",
+  "motivation",
+  "tasks",
+  "music",
+  "system"
+] as const;
 export type WidgetType = typeof widgetTypes[number];
 
 export const widgetCategories = {
-  productivity: ["notes", "calendar"],
-  dev: ["applab"],
-  fun: ["minigames"],
+  productivity: ["notes", "tasks", "calendar"],
+  utilities: ["clock", "weather", "motivation"],
+  dev: ["applab", "system"],
+  fun: ["minigames", "music"],
 } as const;
 
 export const enabledWidgets: Record<WidgetType, boolean> = {
@@ -14,9 +26,15 @@ export const enabledWidgets: Record<WidgetType, boolean> = {
   applab: true,
   calendar: false,
   minigames: true,
+  clock: true,
+  weather: true,
+  motivation: true,
+  tasks: true,
+  music: true,
+  system: true,
 };
 
-export const themes = ["neon-blue", "violet", "emerald", "crimson"] as const;
+export const themes = ["neon-blue", "violet", "emerald", "crimson", "amber", "rose"] as const;
 export type Theme = typeof themes[number];
 
 export const themeHues: Record<Theme, number> = {
@@ -24,6 +42,8 @@ export const themeHues: Record<Theme, number> = {
   "violet": 270,
   "emerald": 160,
   "crimson": 350,
+  "amber": 45,
+  "rose": 330,
 };
 
 export const appLabContentSchema = z.object({
@@ -33,6 +53,14 @@ export const appLabContentSchema = z.object({
 });
 
 export type AppLabContent = z.infer<typeof appLabContentSchema>;
+
+export const taskItemSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  completed: z.boolean(),
+});
+
+export type TaskItem = z.infer<typeof taskItemSchema>;
 
 export const widgetSchema = z.object({
   id: z.string(),
@@ -46,6 +74,9 @@ export const widgetSchema = z.object({
   title: z.string().optional(),
   sticky: z.boolean().optional(),
   appLabContent: appLabContentSchema.optional(),
+  tasks: z.array(taskItemSchema).optional(),
+  clockMode: z.enum(["digital", "analog"]).optional(),
+  timezone: z.string().optional(),
 });
 
 export type Widget = z.infer<typeof widgetSchema>;
@@ -54,6 +85,7 @@ export const setupSchema = z.object({
   id: z.string(),
   name: z.string(),
   widgets: z.array(widgetSchema),
+  preset: z.enum(["morning", "night", "focus", "custom"]).optional(),
 });
 
 export type Setup = z.infer<typeof setupSchema>;
@@ -64,6 +96,9 @@ export const appStateSchema = z.object({
   accentHue: z.number().optional(),
   setups: z.array(setupSchema).optional(),
   activeSetupId: z.string().optional(),
+  soundEnabled: z.boolean().optional(),
+  streak: z.number().optional(),
+  lastActiveDate: z.string().optional(),
 });
 
 export type AppState = z.infer<typeof appStateSchema>;
@@ -74,4 +109,7 @@ export const defaultAppState: AppState = {
   accentHue: 210,
   setups: [],
   activeSetupId: undefined,
+  soundEnabled: true,
+  streak: 0,
+  lastActiveDate: undefined,
 };

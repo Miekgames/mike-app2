@@ -1,7 +1,7 @@
 import { useCallback } from "react";
-import { X, FileText, FlaskConical, Calendar, Gamepad2 } from "lucide-react";
+import { X, FileText, FlaskConical, Calendar, Gamepad2, Clock, Cloud, Zap, CheckSquare, Music, Monitor } from "lucide-react";
 import type { WidgetType } from "@shared/schema";
-import { widgetCategories } from "@shared/schema";
+import { widgetCategories, enabledWidgets } from "@shared/schema";
 
 interface WidgetPickerProps {
   isOpen: boolean;
@@ -10,22 +10,29 @@ interface WidgetPickerProps {
   preselectedType: WidgetType | null;
 }
 
-const widgetInfo: Record<WidgetType, { icon: typeof FileText; label: string; description: string; enabled: boolean }> = {
-  notes: { icon: FileText, label: "Notes", description: "Quick notes with editable titles", enabled: true },
-  applab: { icon: FlaskConical, label: "App Lab", description: "HTML/CSS/JS playground with live preview", enabled: true },
-  calendar: { icon: Calendar, label: "Calendar", description: "Coming soon", enabled: false },
-  minigames: { icon: Gamepad2, label: "Tic-Tac-Toe", description: "A classic mini-game to relax", enabled: true },
+const widgetInfo: Record<WidgetType, { icon: typeof FileText; label: string; description: string }> = {
+  notes: { icon: FileText, label: "Notes", description: "Quick notes with markdown support" },
+  applab: { icon: FlaskConical, label: "App Lab", description: "HTML/CSS/JS playground" },
+  calendar: { icon: Calendar, label: "Calendar", description: "Coming soon" },
+  minigames: { icon: Gamepad2, label: "Tic-Tac-Toe", description: "Classic mini-game" },
+  clock: { icon: Clock, label: "Clock", description: "Digital or analog time" },
+  weather: { icon: Cloud, label: "Weather", description: "Current conditions" },
+  motivation: { icon: Zap, label: "Motivation", description: "Daily quotes & streaks" },
+  tasks: { icon: CheckSquare, label: "Tasks", description: "Quick todo list" },
+  music: { icon: Music, label: "Focus Sounds", description: "Ambient sounds & timer" },
+  system: { icon: Monitor, label: "System", description: "OS status vibes" },
 };
 
 const categoryLabels = {
   productivity: "Productivity",
+  utilities: "Utilities",
   dev: "Development",
-  fun: "Fun",
+  fun: "Fun & Focus",
 };
 
 export function WidgetPicker({ isOpen, onClose, onSelectWidget, preselectedType }: WidgetPickerProps) {
   const handleSelect = useCallback((type: WidgetType) => {
-    if (widgetInfo[type].enabled) {
+    if (enabledWidgets[type]) {
       onSelectWidget(type);
     }
   }, [onSelectWidget]);
@@ -34,7 +41,7 @@ export function WidgetPicker({ isOpen, onClose, onSelectWidget, preselectedType 
 
   return (
     <div
-      className="fixed inset-0 z-[1001] flex items-center justify-center"
+      className="fixed inset-0 z-[1001] flex items-center justify-center p-4"
       onClick={onClose}
       data-testid="widget-picker-overlay"
     >
@@ -44,7 +51,7 @@ export function WidgetPicker({ isOpen, onClose, onSelectWidget, preselectedType 
       />
 
       <div
-        className="relative w-[440px] max-h-[80vh] overflow-hidden animate-fade-in"
+        className="relative w-full max-w-md max-h-[80vh] overflow-hidden animate-fade-in"
         style={{
           background: "rgba(12, 14, 22, 0.95)",
           backdropFilter: "blur(24px)",
@@ -75,43 +82,45 @@ export function WidgetPicker({ isOpen, onClose, onSelectWidget, preselectedType 
               <h3 className="text-xs font-medium text-white/40 uppercase tracking-wider mb-2 px-1">
                 {categoryLabels[category as keyof typeof categoryLabels]}
               </h3>
-              <div className="space-y-1.5">
+              <div className="grid grid-cols-2 gap-2">
                 {types.map((type) => {
                   const info = widgetInfo[type as WidgetType];
+                  if (!info) return null;
                   const Icon = info.icon;
+                  const isEnabled = enabledWidgets[type as WidgetType];
                   const isPreselected = preselectedType === type;
 
                   return (
                     <button
                       key={type}
                       onClick={() => handleSelect(type as WidgetType)}
-                      disabled={!info.enabled}
+                      disabled={!isEnabled}
                       className={`
-                        w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left
+                        flex flex-col items-center gap-2 px-3 py-4 rounded-xl text-center
                         transition-all duration-200
-                        ${info.enabled ? "cursor-pointer" : "cursor-not-allowed opacity-40"}
-                        ${isPreselected ? "" : info.enabled ? "hover:bg-white/5" : ""}
+                        ${isEnabled ? "cursor-pointer active:scale-95" : "cursor-not-allowed opacity-30"}
+                        ${isPreselected ? "" : isEnabled ? "hover:bg-white/5" : ""}
                       `}
                       style={{
-                        background: isPreselected ? "hsl(var(--neon-hue) 40% 15% / 0.5)" : "transparent",
-                        border: isPreselected ? "1px solid hsl(var(--neon-hue) 60% 40% / 0.4)" : "1px solid transparent",
+                        background: isPreselected ? "hsl(var(--neon-hue) 40% 15% / 0.5)" : "rgba(255, 255, 255, 0.02)",
+                        border: isPreselected ? "1px solid hsl(var(--neon-hue) 60% 40% / 0.4)" : "1px solid rgba(255, 255, 255, 0.04)",
                       }}
                       data-testid={`picker-${type}`}
                     >
                       <div
-                        className="w-10 h-10 rounded-lg flex items-center justify-center"
+                        className="w-12 h-12 rounded-xl flex items-center justify-center"
                         style={{
-                          background: info.enabled ? "hsl(var(--neon-hue) 30% 15% / 0.5)" : "rgba(255, 255, 255, 0.03)",
+                          background: isEnabled ? "hsl(var(--neon-hue) 30% 15% / 0.5)" : "rgba(255, 255, 255, 0.03)",
                         }}
                       >
                         <Icon
-                          className="w-5 h-5"
-                          style={{ color: info.enabled ? "var(--neon-color)" : "rgba(255, 255, 255, 0.25)" }}
+                          className="w-6 h-6"
+                          style={{ color: isEnabled ? "var(--neon-color)" : "rgba(255, 255, 255, 0.2)" }}
                         />
                       </div>
-                      <div className="flex-1 min-w-0">
+                      <div>
                         <div className="text-sm font-medium text-white/85">{info.label}</div>
-                        <div className="text-xs text-white/40 truncate">{info.description}</div>
+                        <div className="text-[10px] text-white/35 mt-0.5">{info.description}</div>
                       </div>
                     </button>
                   );

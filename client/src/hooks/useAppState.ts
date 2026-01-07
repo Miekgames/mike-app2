@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import type { Widget, Theme, AppState, Setup } from "@shared/schema";
 import { defaultAppState, themes, appStateSchema, themeHues } from "@shared/schema";
 
-const STORAGE_KEY = "mike-app-state-v2";
+const STORAGE_KEY = "mike-app-state-v3";
 
 function loadState(): AppState {
   try {
@@ -148,12 +148,30 @@ export function useAppState() {
     }));
   }, []);
 
+  const updateStreak = useCallback(() => {
+    const today = new Date().toDateString();
+    setState((prev) => {
+      if (prev.lastActiveDate === today) {
+        return prev;
+      }
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const isConsecutive = prev.lastActiveDate === yesterday.toDateString();
+      return {
+        ...prev,
+        streak: isConsecutive ? (prev.streak || 0) + 1 : 1,
+        lastActiveDate: today,
+      };
+    });
+  }, []);
+
   return {
     widgets: state.widgets,
     theme: state.theme,
     accentHue: state.accentHue ?? themeHues[state.theme],
     setups: state.setups || [],
     activeSetupId: state.activeSetupId,
+    streak: state.streak || 0,
     addWidget,
     updateWidget,
     removeWidget,
@@ -165,5 +183,6 @@ export function useAppState() {
     loadSetup,
     deleteSetup,
     updateSetup,
+    updateStreak,
   };
 }
