@@ -10,10 +10,17 @@ import { MotivationWidget } from "@/components/MotivationWidget";
 import { TasksWidget } from "@/components/TasksWidget";
 import { MusicWidget } from "@/components/MusicWidget";
 import { SystemWidget } from "@/components/SystemWidget";
+import { NewsWidget } from "@/components/NewsWidget";
+import { DailyStatsWidget } from "@/components/DailyStatsWidget";
+import { WorkoutWidget } from "@/components/WorkoutWidget";
+import { FocusTimerWidget } from "@/components/FocusTimerWidget";
+import { ComingSoonWidget } from "@/components/ComingSoonWidget";
 import { WidgetPicker } from "@/components/WidgetPicker";
 import { WidgetSearch } from "@/components/WidgetSearch";
 import { SetupsModal } from "@/components/SetupsModal";
 import { ThemePanel } from "@/components/ThemePanel";
+import { AddonShop } from "@/components/AddonShop";
+import { SettingsPanel } from "@/components/SettingsPanel";
 import { useAppState } from "@/hooks/useAppState";
 import { useMobile } from "@/hooks/useMobile";
 import type { WidgetType, Widget } from "@shared/schema";
@@ -30,6 +37,11 @@ export default function MikeApp() {
     setups,
     activeSetupId,
     streak,
+    settings,
+    installedAddons,
+    focusTimeTotal,
+    notesWritten,
+    tasksCompleted,
     addWidget, 
     updateWidget, 
     removeWidget, 
@@ -41,13 +53,25 @@ export default function MikeApp() {
     deleteSetup,
     updateSetup,
     updateStreak,
+    updateSettings,
+    installAddon,
+    uninstallAddon,
+    resetLayout,
+    exportData,
+    importData,
+    addFocusTime,
+    incrementNotesWritten,
+    incrementTasksCompleted,
   } = useAppState();
   
   const isMobile = useMobile();
+  const [currentPage, setCurrentPage] = useState("dashboard");
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isSetupsOpen, setIsSetupsOpen] = useState(false);
   const [isThemeOpen, setIsThemeOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAddonShopOpen, setIsAddonShopOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [preselectedType, setPreselectedType] = useState<WidgetType | null>(null);
 
   useEffect(() => {
@@ -90,6 +114,10 @@ export default function MikeApp() {
       tasks: { width: 300, height: 340 },
       music: { width: 300, height: 360 },
       system: { width: 280, height: 320 },
+      news: { width: 320, height: 340 },
+      dailystats: { width: 320, height: 280 },
+      workout: { width: 280, height: 320 },
+      focustimer: { width: 280, height: 360 },
     };
     
     const widgetTitles: Record<WidgetType, string> = {
@@ -103,6 +131,10 @@ export default function MikeApp() {
       tasks: `Tasks`,
       music: `Focus Sounds`,
       system: `System`,
+      news: `News`,
+      dailystats: `Daily Stats`,
+      workout: `Workout`,
+      focustimer: `Focus Timer`,
     };
 
     const baseX = isMobile ? 16 : 80;
@@ -122,9 +154,18 @@ export default function MikeApp() {
     };
     
     addWidget(newWidget);
+    
+    if (type === "notes") {
+      incrementNotesWritten();
+    }
+    
     handleClosePicker();
     setIsSearchOpen(false);
-  }, [widgets, addWidget, handleClosePicker, isMobile]);
+  }, [widgets, addWidget, handleClosePicker, isMobile, incrementNotesWritten]);
+
+  const handleFocusComplete = useCallback((minutes: number) => {
+    addFocusTime(minutes);
+  }, [addFocusTime]);
 
   const renderWidget = useCallback((widget: Widget, index: number) => {
     const zIndex = index + 1;
@@ -150,15 +191,36 @@ export default function MikeApp() {
       case "motivation":
         return <MotivationWidget key={widget.id} {...commonProps} streak={streak} />;
       case "tasks":
-        return <TasksWidget key={widget.id} {...commonProps} />;
+        return <TasksWidget key={widget.id} {...commonProps} onTaskComplete={incrementTasksCompleted} />;
       case "music":
         return <MusicWidget key={widget.id} {...commonProps} />;
       case "system":
         return <SystemWidget key={widget.id} {...commonProps} widgetCount={widgets.length} />;
+      case "news":
+        return <NewsWidget key={widget.id} {...commonProps} />;
+      case "dailystats":
+        return (
+          <DailyStatsWidget 
+            key={widget.id} 
+            {...commonProps} 
+            focusTimeTotal={focusTimeTotal}
+            notesWritten={notesWritten}
+            tasksCompleted={tasksCompleted}
+            streak={streak}
+          />
+        );
+      case "workout":
+        return <WorkoutWidget key={widget.id} {...commonProps} />;
+      case "focustimer":
+        return <FocusTimerWidget key={widget.id} {...commonProps} onFocusComplete={handleFocusComplete} />;
+      case "calendar":
+        return <ComingSoonWidget key={widget.id} {...commonProps} featureName="Calendar" />;
       default:
         return null;
     }
-  }, [updateWidget, removeWidget, bringToFront, streak, widgets.length]);
+  }, [updateWidget, removeWidget, bringToFront, streak, widgets.length, focusTimeTotal, notesWritten, tasksCompleted, handleFocusComplete, incrementTasksCompleted]);
+
+  const sidebarWidth = isMobile ? 0 : 192;
 
   return (
     <div
@@ -195,6 +257,10 @@ export default function MikeApp() {
         onOpenTheme={() => setIsThemeOpen(true)}
         onOpenSetups={() => setIsSetupsOpen(true)}
         onOpenSearch={() => setIsSearchOpen(true)}
+        onOpenAddonShop={() => setIsAddonShopOpen(true)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        currentPage={currentPage}
+        onChangePage={setCurrentPage}
         theme={theme}
       />
 
@@ -204,12 +270,17 @@ export default function MikeApp() {
           onOpenTheme={() => setIsThemeOpen(true)}
           onOpenSetups={() => setIsSetupsOpen(true)}
           onOpenSearch={() => setIsSearchOpen(true)}
+          onOpenAddonShop={() => setIsAddonShopOpen(true)}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          currentPage={currentPage}
+          onChangePage={setCurrentPage}
           theme={theme}
         />
       )}
 
       <main 
-        className={`h-full relative ${isMobile ? "pb-20" : "md:ml-14"}`}
+        className={`h-full relative ${isMobile ? "pb-20" : ""}`}
+        style={{ marginLeft: isMobile ? 0 : "12rem" }}
         data-testid="canvas"
       >
         {widgets.length === 0 && (
@@ -229,7 +300,7 @@ export default function MikeApp() {
                 M
               </span>
             </div>
-            <h1 className="text-2xl font-semibold text-white/80 mb-2">Mike App V3</h1>
+            <h1 className="text-2xl font-semibold text-white/80 mb-2">Mike App V4</h1>
             <p className="text-white/40 max-w-xs text-sm mb-8">
               Your personal operating system. Calm, powerful, and addictive.
             </p>
@@ -304,6 +375,26 @@ export default function MikeApp() {
         currentTheme={theme}
         currentHue={accentHue}
         onSetTheme={setTheme}
+        onSetHue={setAccentHue}
+      />
+
+      <AddonShop
+        isOpen={isAddonShopOpen}
+        onClose={() => setIsAddonShopOpen(false)}
+        installedAddons={installedAddons}
+        onInstall={installAddon}
+        onUninstall={uninstallAddon}
+      />
+
+      <SettingsPanel
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        settings={settings}
+        onUpdateSettings={updateSettings}
+        onExportData={exportData}
+        onImportData={importData}
+        onResetLayout={resetLayout}
+        accentHue={accentHue}
         onSetHue={setAccentHue}
       />
     </div>

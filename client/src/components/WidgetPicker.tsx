@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { X, FileText, FlaskConical, Calendar, Gamepad2, Clock, Cloud, Zap, CheckSquare, Music, Monitor } from "lucide-react";
+import { X, FileText, FlaskConical, Calendar, Gamepad2, Clock, Cloud, Zap, CheckSquare, Music, Monitor, Newspaper, BarChart3, Dumbbell, Timer } from "lucide-react";
 import type { WidgetType } from "@shared/schema";
 import { widgetCategories, enabledWidgets } from "@shared/schema";
 
@@ -21,6 +21,10 @@ const widgetInfo: Record<WidgetType, { icon: typeof FileText; label: string; des
   tasks: { icon: CheckSquare, label: "Tasks", description: "Quick todo list" },
   music: { icon: Music, label: "Focus Sounds", description: "Ambient sounds & timer" },
   system: { icon: Monitor, label: "System", description: "OS status vibes" },
+  news: { icon: Newspaper, label: "News", description: "Latest headlines" },
+  dailystats: { icon: BarChart3, label: "Daily Stats", description: "Your productivity metrics" },
+  workout: { icon: Dumbbell, label: "Workout", description: "Quick exercise routines" },
+  focustimer: { icon: Timer, label: "Focus Timer", description: "Pomodoro-style timer" },
 };
 
 const categoryLabels = {
@@ -28,6 +32,7 @@ const categoryLabels = {
   utilities: "Utilities",
   dev: "Development",
   fun: "Fun & Focus",
+  lifestyle: "Lifestyle",
 };
 
 export function WidgetPicker({ isOpen, onClose, onSelectWidget, preselectedType }: WidgetPickerProps) {
@@ -76,7 +81,7 @@ export function WidgetPicker({ isOpen, onClose, onSelectWidget, preselectedType 
           </button>
         </div>
 
-        <div className="p-4 overflow-y-auto max-h-[60vh]">
+        <div className="p-4 overflow-y-auto max-h-[60vh] scrollbar-hide">
           {Object.entries(widgetCategories).map(([category, types]) => (
             <div key={category} className="mb-5 last:mb-0">
               <h3 className="text-xs font-medium text-white/40 uppercase tracking-wider mb-2 px-1">

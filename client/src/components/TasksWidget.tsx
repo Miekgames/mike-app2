@@ -9,6 +9,7 @@ interface TasksWidgetProps {
   onRemove: (id: string) => void;
   onFocus: (id: string) => void;
   zIndex: number;
+  onTaskComplete?: () => void;
 }
 
 function generateTaskId(): string {
@@ -99,7 +100,7 @@ function TaskRow({ task, onToggle, onDelete }: TaskRowProps) {
   );
 }
 
-export function TasksWidget({ widget, onUpdate, onRemove, onFocus, zIndex }: TasksWidgetProps) {
+export function TasksWidget({ widget, onUpdate, onRemove, onFocus, zIndex, onTaskComplete }: TasksWidgetProps) {
   const [newTask, setNewTask] = useState("");
   const tasks: TaskItem[] = widget.tasks || [];
 
@@ -119,12 +120,19 @@ export function TasksWidget({ widget, onUpdate, onRemove, onFocus, zIndex }: Tas
   }, [widget.id, tasks, newTask, onUpdate]);
 
   const handleToggleTask = useCallback((taskId: string) => {
+    const task = tasks.find(t => t.id === taskId);
+    const willBeCompleted = task && !task.completed;
+    
     onUpdate(widget.id, {
       tasks: tasks.map((t) =>
         t.id === taskId ? { ...t, completed: !t.completed } : t
       ),
     });
-  }, [widget.id, tasks, onUpdate]);
+    
+    if (willBeCompleted && onTaskComplete) {
+      onTaskComplete();
+    }
+  }, [widget.id, tasks, onUpdate, onTaskComplete]);
 
   const handleDeleteTask = useCallback((taskId: string) => {
     onUpdate(widget.id, {

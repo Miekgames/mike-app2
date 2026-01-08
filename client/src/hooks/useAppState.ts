@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
-import type { Widget, Theme, AppState, Setup } from "@shared/schema";
+import type { Widget, Theme, AppState, Setup, Settings } from "@shared/schema";
 import { defaultAppState, themes, appStateSchema, themeHues } from "@shared/schema";
 
-const STORAGE_KEY = "mike-app-state-v3";
+const STORAGE_KEY = "mike-app-state-v4";
 
 function loadState(): AppState {
   try {
@@ -165,6 +165,78 @@ export function useAppState() {
     });
   }, []);
 
+  const updateSettings = useCallback((updates: Partial<Settings>) => {
+    setState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, ...updates },
+    }));
+  }, []);
+
+  const installAddon = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      installedAddons: [...(prev.installedAddons || []), id],
+    }));
+  }, []);
+
+  const uninstallAddon = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      installedAddons: (prev.installedAddons || []).filter(a => a !== id),
+    }));
+  }, []);
+
+  const resetLayout = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      widgets: [],
+    }));
+  }, []);
+
+  const exportData = useCallback(() => {
+    const dataStr = JSON.stringify(state, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mike-app-data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [state]);
+
+  const importData = useCallback((dataStr: string) => {
+    try {
+      const parsed = JSON.parse(dataStr);
+      const result = appStateSchema.safeParse(parsed);
+      if (result.success) {
+        setState(result.data);
+      }
+    } catch (e) {
+      console.error("Failed to import data:", e);
+    }
+  }, []);
+
+  const addFocusTime = useCallback((minutes: number) => {
+    setState((prev) => ({
+      ...prev,
+      focusTimeTotal: (prev.focusTimeTotal || 0) + minutes,
+    }));
+  }, []);
+
+  const incrementNotesWritten = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      notesWritten: (prev.notesWritten || 0) + 1,
+    }));
+  }, []);
+
+  const incrementTasksCompleted = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      tasksCompleted: (prev.tasksCompleted || 0) + 1,
+    }));
+  }, []);
+
   return {
     widgets: state.widgets,
     theme: state.theme,
@@ -172,6 +244,11 @@ export function useAppState() {
     setups: state.setups || [],
     activeSetupId: state.activeSetupId,
     streak: state.streak || 0,
+    settings: state.settings || defaultAppState.settings!,
+    installedAddons: state.installedAddons || [],
+    focusTimeTotal: state.focusTimeTotal || 0,
+    notesWritten: state.notesWritten || 0,
+    tasksCompleted: state.tasksCompleted || 0,
     addWidget,
     updateWidget,
     removeWidget,
@@ -184,5 +261,14 @@ export function useAppState() {
     deleteSetup,
     updateSetup,
     updateStreak,
+    updateSettings,
+    installAddon,
+    uninstallAddon,
+    resetLayout,
+    exportData,
+    importData,
+    addFocusTime,
+    incrementNotesWritten,
+    incrementTasksCompleted,
   };
 }

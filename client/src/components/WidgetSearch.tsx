@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { Search, X, FileText, FlaskConical, Clock, Cloud, Zap, CheckSquare, Music, Monitor, Gamepad2, Calendar } from "lucide-react";
+import { Search, FileText, FlaskConical, Clock, Cloud, Zap, CheckSquare, Music, Monitor, Gamepad2, Calendar, Newspaper, BarChart3, Dumbbell, Timer } from "lucide-react";
 import type { WidgetType } from "@shared/schema";
 import { enabledWidgets } from "@shared/schema";
 
@@ -20,6 +20,10 @@ const widgetInfo: Record<WidgetType, { icon: typeof FileText; label: string; key
   tasks: { icon: CheckSquare, label: "Tasks", keywords: ["todo", "task", "checklist", "list"] },
   music: { icon: Music, label: "Focus Sounds", keywords: ["music", "lofi", "ambient", "focus", "timer"] },
   system: { icon: Monitor, label: "System", keywords: ["status", "cpu", "memory", "os"] },
+  news: { icon: Newspaper, label: "News", keywords: ["headlines", "articles", "feed"] },
+  dailystats: { icon: BarChart3, label: "Daily Stats", keywords: ["statistics", "progress", "metrics"] },
+  workout: { icon: Dumbbell, label: "Workout", keywords: ["exercise", "fitness", "gym"] },
+  focustimer: { icon: Timer, label: "Focus Timer", keywords: ["pomodoro", "productivity", "break"] },
 };
 
 export function WidgetSearch({ isOpen, onClose, onSelectWidget }: WidgetSearchProps) {
@@ -106,7 +110,7 @@ export function WidgetSearch({ isOpen, onClose, onSelectWidget }: WidgetSearchPr
           </kbd>
         </div>
 
-        <div className="max-h-[50vh] overflow-y-auto p-2">
+        <div className="max-h-[50vh] overflow-y-auto p-2 scrollbar-hide">
           {filteredWidgets.length === 0 ? (
             <div className="px-4 py-8 text-center text-white/30 text-sm">
               No widgets found

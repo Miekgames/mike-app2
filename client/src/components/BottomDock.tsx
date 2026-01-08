@@ -1,85 +1,95 @@
-import { FileText, FlaskConical, Clock, Cloud, Zap, CheckSquare, Music, Monitor, Gamepad2, Palette, LayoutGrid, Plus, Search } from "lucide-react";
-import type { Theme, WidgetType } from "@shared/schema";
+import { Palette, Search } from "lucide-react";
+import type { Theme } from "@shared/schema";
 
 interface BottomDockProps {
   onOpenPicker: () => void;
   onOpenTheme: () => void;
   onOpenSetups: () => void;
   onOpenSearch: () => void;
+  onOpenAddonShop: () => void;
+  onOpenSettings: () => void;
+  currentPage: string;
+  onChangePage: (page: string) => void;
   theme: Theme;
 }
 
-export function BottomDock({ onOpenPicker, onOpenTheme, onOpenSetups, onOpenSearch }: BottomDockProps) {
+const navItems = [
+  { id: "dashboard", emoji: "\u{1F3E0}", label: "Home" },
+  { id: "widgets", emoji: "\u{1F9E9}", label: "Widgets" },
+  { id: "search", emoji: null, icon: Search, label: "Search" },
+  { id: "theme", emoji: null, icon: Palette, label: "Theme" },
+  { id: "settings", emoji: "\u2699\uFE0F", label: "Settings" },
+];
+
+export function BottomDock({ 
+  onOpenPicker, 
+  onOpenTheme,
+  onOpenSetups,
+  onOpenSearch,
+  onOpenAddonShop,
+  onOpenSettings,
+  currentPage,
+  onChangePage,
+}: BottomDockProps) {
+  const handleNavClick = (id: string) => {
+    if (id === "widgets") {
+      onOpenPicker();
+    } else if (id === "addonshop") {
+      onOpenAddonShop();
+    } else if (id === "settings") {
+      onOpenSettings();
+    } else if (id === "theme") {
+      onOpenTheme();
+    } else if (id === "search") {
+      onOpenSearch();
+    } else if (id === "setups") {
+      onOpenSetups();
+    } else {
+      onChangePage(id);
+    }
+  };
+
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-50 safe-area-bottom"
+      className="fixed bottom-0 left-0 right-0 h-16 md:hidden flex items-center justify-around z-50 safe-area-bottom"
       style={{
         background: "rgba(8, 10, 18, 0.95)",
         backdropFilter: "blur(24px)",
-        borderTop: "1px solid rgba(255, 255, 255, 0.06)",
+        borderTop: "1px solid rgba(255, 255, 255, 0.05)",
       }}
       data-testid="bottom-dock"
     >
-      <div className="flex items-center justify-around px-2 py-2 max-w-lg mx-auto">
-        <button
-          onClick={onOpenPicker}
-          className="flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all duration-200 active:scale-95"
-          data-testid="dock-add"
-        >
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{
-              background: `linear-gradient(135deg, hsl(var(--neon-hue) 60% 40%), hsl(var(--neon-hue) 70% 35%))`,
-              boxShadow: "var(--neon-glow-subtle)",
-            }}
-          >
-            <Plus className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-[10px] text-white/50">Add</span>
-        </button>
+      {navItems.map((item) => {
+        const isActive = currentPage === item.id;
+        const IconComponent = item.icon;
 
-        <button
-          onClick={onOpenSearch}
-          className="flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all duration-200 active:scale-95"
-          data-testid="dock-search"
-        >
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{ background: "rgba(255, 255, 255, 0.05)" }}
+        return (
+          <button
+            key={item.id}
+            onClick={() => handleNavClick(item.id)}
+            className="flex flex-col items-center justify-center gap-0.5 px-3 py-2 rounded-lg transition-all duration-200 relative"
+            data-testid={`dock-${item.id}`}
           >
-            <Search className="w-5 h-5" style={{ color: "var(--neon-color)" }} />
-          </div>
-          <span className="text-[10px] text-white/50">Search</span>
-        </button>
-
-        <button
-          onClick={onOpenSetups}
-          className="flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all duration-200 active:scale-95"
-          data-testid="dock-setups"
-        >
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{ background: "rgba(255, 255, 255, 0.05)" }}
-          >
-            <LayoutGrid className="w-5 h-5" style={{ color: "var(--neon-color)" }} />
-          </div>
-          <span className="text-[10px] text-white/50">Setups</span>
-        </button>
-
-        <button
-          onClick={onOpenTheme}
-          className="flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all duration-200 active:scale-95"
-          data-testid="dock-theme"
-        >
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center"
-            style={{ background: "rgba(255, 255, 255, 0.05)" }}
-          >
-            <Palette className="w-5 h-5" style={{ color: "var(--neon-color)" }} />
-          </div>
-          <span className="text-[10px] text-white/50">Theme</span>
-        </button>
-      </div>
+            {item.emoji ? (
+              <span className={`text-lg ${isActive ? "" : "opacity-50"}`}>{item.emoji}</span>
+            ) : IconComponent ? (
+              <IconComponent className={`w-5 h-5 ${isActive ? "text-white" : "text-white/50"}`} />
+            ) : null}
+            <span className={`text-[9px] ${isActive ? "text-white/80" : "text-white/40"}`}>
+              {item.label}
+            </span>
+            {isActive && (
+              <span
+                className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full"
+                style={{
+                  background: "var(--neon-color)",
+                  boxShadow: "var(--neon-glow-subtle)",
+                }}
+              />
+            )}
+          </button>
+        );
+      })}
     </nav>
   );
 }

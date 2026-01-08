@@ -1,35 +1,44 @@
-# Mike App V3
+# Mike App V4
 
 ## Overview
 
-Mike App V3 is a mobile-first personal OS-style web dashboard designed as a "calm cyber desk" - a minimal, dark, neon-themed workspace. It features a responsive layout with a sidebar on desktop that transforms into a bottom dock on mobile, and a main canvas area for draggable/resizable widgets. The app prioritizes a futuristic, clean aesthetic with glassmorphism effects, neon accents, and smooth 60fps animations.
+Mike App V4 is a mobile-first personal OS-style web dashboard designed as a "calm cyber desk" - a minimal, dark, neon-themed workspace. It features a responsive layout with a collapsible emoji-based sidebar on desktop that transforms into a bottom dock on mobile, and a main canvas area for draggable/resizable widgets. The app prioritizes a futuristic, clean aesthetic with glassmorphism effects, neon accents, and smooth 60fps animations.
 
-## V3 Updates
+## V4 Updates (January 2026)
 
-### Mobile-First Design
-- Responsive layout that adapts to all screen sizes
-- Bottom dock navigation on mobile (replaces sidebar)
-- Touch-friendly widget interactions
-- PWA support with manifest and meta tags
-- Safe area support for notched devices
+### Addon Shop
+- Marketplace UI for browsing available addons
+- 4 categories: widgets, themes, tools, games
+- Install/uninstall system with state tracking
+- Coming Soon locked items for future features
 
-### New Widgets (10 Core)
-- **Notes**: Multiple notes with editable titles, sticky mode
-- **Tasks**: Quick todo list with progress tracking
-- **Clock**: Digital/analog toggle with neon glow
-- **Weather**: Current conditions with hourly forecast
-- **Motivation**: Daily quotes with streak counter
-- **Music/Focus**: Ambient sounds, focus timer, visualizer
-- **System**: OS-style status widget with uptime and stats
-- **App Lab**: HTML/CSS/JS playground with live preview
-- **Mini-Games**: Tic-Tac-Toe
-- **Calendar**: Coming soon
+### Enhanced Settings Panel
+- Profile name customization
+- RGB accent color picker (0-360 hue slider)
+- Animation toggle
+- Glow intensity settings (low/medium/high)
+- Data export (JSON download)
+- Reset layout functionality
 
-### Enhanced Features
-- **Widget Search**: Cmd+K to quickly find and add widgets
-- **6 Theme Presets**: Neon Blue, Violet, Emerald, Crimson, Amber, Rose
-- **Custom Accent Hue**: Full 0-360 color wheel
-- **Streak Tracking**: Daily usage streaks for motivation
+### New Productivity Widgets
+- **News**: Latest headlines display with mock data
+- **Daily Stats**: Focus time, notes written, tasks completed, streak counter
+- **Workout**: Quick exercise routines with play/pause
+- **Focus Timer**: Pomodoro-style timer with presets (25/50/15 min)
+
+### Collapsible Sidebar Navigation
+- Emoji-based icons for visual clarity
+- Toggle between 56px collapsed and 192px expanded
+- Persistent navigation across pages
+- Quick access to all features
+
+### App State Tracking
+- Storage key: `mike-app-state-v4`
+- Focus time total tracking
+- Notes written counter
+- Tasks completed counter
+- Installed addons array
+- Settings object with user preferences
 
 ## User Preferences
 
@@ -51,6 +60,7 @@ Preferred communication style: Simple, everyday language.
 - **Storage**: In-memory storage (frontend uses localStorage)
 
 ### Widget System
+- 14 widget types: notes, applab, calendar, minigames, clock, weather, motivation, tasks, music, system, news, dailystats, workout, focustimer
 - Widgets are typed entities with position, dimensions, and content
 - Draggable by header with 8px snap grid
 - Resizable via corner handles
@@ -60,7 +70,7 @@ Preferred communication style: Simple, everyday language.
 ### Theming System
 - Six color themes with preset hues
 - CSS variables control neon accents (`--neon-hue`, `--neon-color`, `--neon-glow`)
-- Custom hue slider for personalization
+- Custom hue slider for personalization (0-360)
 - Dark mode only - no light mode
 
 ### Project Structure
@@ -78,20 +88,27 @@ client/
       SystemWidget.tsx     # OS status
       AppLabWidget.tsx     # Code playground
       MiniGameWidget.tsx   # Tic-Tac-Toe
-      Sidebar.tsx          # Desktop navigation
+      NewsWidget.tsx       # Headlines display (V4)
+      DailyStatsWidget.tsx # Productivity metrics (V4)
+      WorkoutWidget.tsx    # Exercise routines (V4)
+      FocusTimerWidget.tsx # Pomodoro timer (V4)
+      ComingSoonWidget.tsx # Placeholder for locked features
+      Sidebar.tsx          # Collapsible desktop navigation
       BottomDock.tsx       # Mobile navigation
-      WidgetPicker.tsx     # Widget launcher
+      WidgetPicker.tsx     # Widget launcher modal
       WidgetSearch.tsx     # Cmd+K search
       SetupsModal.tsx      # Layout management
       ThemePanel.tsx       # Theme & accent picker
+      AddonShop.tsx        # Marketplace UI (V4)
+      SettingsPanel.tsx    # User settings (V4)
     hooks/
-      useAppState.ts       # State with localStorage
+      useAppState.ts       # State with localStorage (V4 updated)
       useMobile.ts         # Responsive detection
     pages/
       MikeApp.tsx          # Main app component
 server/
 shared/
-  schema.ts               # Types and schemas
+  schema.ts               # Types and schemas (V4 updated)
 ```
 
 ## External Dependencies

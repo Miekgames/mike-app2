@@ -1,0 +1,159 @@
+🧠 v5 Core Theme
+
+“MIKE becomes aware.”
+Smarter, more personal, more reactive, still minimal & neon.
+
+🆕 v5 NEW SYSTEMS (BIG WINS)
+1. 🧠 Smart Context Engine
+
+App adapts based on:
+
+Time of day
+
+Active setup (morning, night, grind, chill)
+
+Recent usage
+
+Example:
+
+Morning → motivation + calendar auto-pinned
+
+Night → notes + focus + low glow
+
+2. 🧩 Widget Manager v2
+
+Widget folders (group widgets together)
+
+Lock widget positions
+
+Duplicate widgets
+
+Widget presets
+
+Temporary widgets (auto-delete after session)
+
+3. 🧬 Custom Widget Framework (BETA)
+
+Enable experimental widget creation
+
+JSON-based widget config (no full coding yet)
+
+Fields:
+
+title
+
+size
+
+data source
+
+refresh interval
+
+Marked as “BETA” in UI
+
+4. 🧪 App Lab v2
+
+Save multiple projects
+
+Export projects as addons
+
+Debug overlay
+
+Preview widgets inside dashboard
+
+Error highlighting + logs
+
+5. 🛒 Addon Shop v2
+
+Ratings & reviews
+
+“Official” vs “Community” badges
+
+Update system for installed addons
+
+Featured weekly addon
+
+Locked premium-looking items (even if fake for now 😏)
+
+🎨 UI / UX UPGRADES
+6. Dynamic Accent System
+
+Accent color shifts slightly based on:
+
+Time of day
+
+Active setup
+
+Optional toggle (purists can turn it off)
+
+7. Micro-Animations Everywhere
+
+Hover physics
+
+Elastic resize
+
+Neon pulse on active widgets
+
+Subtle UI breathing effect
+
+📱 Mobile v5 Enhancements
+8. Mobile Widget Dock
+
+Swipe-up dock for pinned widgets
+
+Long-press widget actions
+
+Haptic feedback (if supported)
+
+🧠 Productivity + Fun
+9. Setups v2
+
+Conditional setups:
+
+“If time = morning → load X”
+
+“If focus mode → hide games”
+
+Setup preview mode
+
+Setup sharing (export/import JSON)
+
+10. MiniGames v2
+
+Games can appear as:
+
+Widgets
+
+Fullscreen breaks
+
+“Focus Break” system:
+
+After X minutes → suggest mini game
+
+Game scores saved locally
+
+🧪 v5 Experimental Features
+
+Command Palette (⌘K / Ctrl+K)
+
+Quick widget search
+
+Hidden dev flags panel
+
+Easter eggs 👀
+
+🔐 Stability & Data
+
+Migration system (v4 → v5)
+
+Data versioning
+
+Failsafe reset with backup
+
+🏁 v5 Goal
+
+MIKE should feel like:
+
+“This app knows me, but doesn’t spy on me.”
+
+Personal. Fast. Fun.
+Still your OS.

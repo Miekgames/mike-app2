@@ -1,0 +1,227 @@
+🧠 Core Vision
+
+MIKE is a personal command center:
+
+Dashboard-based
+
+Widget-driven
+
+Customizable
+
+Smooth as hell
+
+Feels like Iron Man’s HUD but for daily life
+
+🎨 Design / UI Rules
+
+Dark mode ONLY (pure black / deep charcoal)
+
+Neon accents (user-selectable color)
+
+Glassmorphism panels
+
+Soft glow borders
+
+Smooth animations (fade, slide, scale)
+
+Sidebar on the left with emoji-only icons
+
+Rounded corners, subtle shadows
+
+No flat boring UI — everything feels alive
+
+🧭 Layout
+Sidebar (emoji icons)
+
+🏠 Dashboard
+
+🧩 Widgets
+
+🧪 App Lab
+
+🛒 Addon Shop
+
+📝 Notes
+
+📅 Calendar
+
+🎮 MiniGames
+
+⚙️ Settings
+
+Sidebar can collapse to icons only.
+
+🧩 Widget System (CORE FEATURE)
+
+Widgets are draggable, resizable, pinnable
+
+Widgets snap to grid
+
+Widgets can be minimized or fullscreen
+
+Widgets persist layout (save positions)
+
+“Widget Picker” UI to add widgets (even if some are placeholders)
+
+v4 Default Widgets (10)
+
+📝 Notes (FULLY WORKING)
+
+⏰ Clock / Date
+
+🌤 Weather
+
+📰 News
+
+📅 Calendar
+
+🔥 Motivation Quote
+
+🏋️ Workout Quick View
+
+📊 Daily Stats (focus time, notes written, etc)
+
+🎮 MiniGame Launcher
+
+🧠 Focus Timer
+
+If a widget isn’t implemented yet, show a “Coming Soon” glass card instead of breaking.
+
+🧪 App Lab (Code Editor)
+
+Built-in code editor (Monaco or similar)
+
+Tabs for HTML / CSS / JS
+
+Live preview panel
+
+Run button
+
+Error console
+
+This is where future custom widgets will be made
+
+🛒 Addon Shop (NEW IN V4)
+
+Addon marketplace UI:
+
+Cards with neon hover glow
+
+Categories: Widgets, Themes, Tools, Games
+
+Install / Uninstall system
+
+Some addons are locked (future)
+
+Example addons:
+
+Spotify Widget
+
+Advanced Calendar
+
+Habit Tracker
+
+Custom Themes Pack
+
+Extra MiniGames
+
+🎮 MiniGames (Sprinkled Fun)
+
+Small, fast, dumb-fun games
+
+Examples:
+
+Clicker
+
+Reaction test
+
+Neon runner
+
+Games open in widgets or modal windows
+
+⚙️ Settings & Theming
+
+Accent color picker (full RGB / presets)
+
+Toggle animations
+
+Toggle glow intensity
+
+Layout reset
+
+Data export/import (JSON)
+
+Profile name = “Mike” (editable)
+
+📱 Mobile (v4 requirement)
+
+Fully responsive
+
+Mobile = bottom nav instead of sidebar
+
+Widgets stack vertically
+
+Drag disabled, resize simplified
+
+Swipe gestures for panels
+
+🧠 Persistence
+
+Save everything locally:
+
+Widget layout
+
+Notes
+
+Theme
+
+Installed addons
+
+Use localStorage / IndexedDB
+
+🚀 Performance Rules
+
+Fast startup
+
+No laggy animations
+
+Lazy-load widgets
+
+Modular codebase
+
+🧩 Tech Stack (suggested, not forced)
+
+Frontend: React / Next.js / Vite
+
+Styling: Tailwind + custom neon effects
+
+Animations: Framer Motion
+
+Editor: Monaco
+
+State: localStorage + context/store
+
+🧪 Dev Philosophy
+
+Build scalable
+
+Everything is a module
+
+Future-proof for:
+
+Custom widget creator
+
+Accounts
+
+Sync
+
+Extensions
+
+🏁 Goal
+
+The app should feel like:
+
+“This is MY OS. Nobody else’s. Built around my brain.”
+
+No generic templates.
+No boring dashboards.
