@@ -65,7 +65,7 @@ export function useContextEngine({
         lastActivity: new Date().toISOString(),
       });
     }
-  }, []);
+  }, [context.timeOfDay, context.focusModeActive, currentTimeOfDay, updateContext]);
 
   useEffect(() => {
     const interval = setInterval(() => {

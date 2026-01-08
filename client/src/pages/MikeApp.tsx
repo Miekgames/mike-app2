@@ -104,6 +104,12 @@ export default function MikeApp() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (settings?.dynamicAccent && adjustedHue !== accentHue) {
+      document.documentElement.style.setProperty("--neon-hue", String(adjustedHue));
+    }
+  }, [settings?.dynamicAccent, adjustedHue, accentHue]);
+
   const handleOpenPicker = useCallback(() => {
     setPreselectedType(null);
     setIsPickerOpen(true);
