@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from "react";
-import { X, Pin, PinOff, GripVertical } from "lucide-react";
+import { X, Pin, PinOff, GripVertical, Lock, Unlock, Copy, Clock } from "lucide-react";
 import type { Widget as WidgetType } from "@shared/schema";
 
 interface WidgetProps {
@@ -7,14 +7,17 @@ interface WidgetProps {
   onUpdate: (id: string, updates: Partial<WidgetType>) => void;
   onRemove: (id: string) => void;
   onFocus: (id: string) => void;
+  onLock?: (id: string, locked: boolean) => void;
+  onDuplicate?: (id: string) => void;
   children: React.ReactNode;
   title: string;
   zIndex: number;
   onTitleChange?: (title: string) => void;
   sticky?: boolean;
+  microAnimations?: boolean;
 }
 
-export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, zIndex, onTitleChange, sticky }: WidgetProps) {
+export function Widget({ widget, onUpdate, onRemove, onFocus, onLock, onDuplicate, children, title, zIndex, onTitleChange, sticky, microAnimations = true }: WidgetProps) {
   const widgetRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -25,7 +28,7 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     onFocus(widget.id);
-    if (widget.pinned) return;
+    if (widget.pinned || widget.locked) return;
     e.preventDefault();
     setIsDragging(true);
     const rect = widgetRef.current?.getBoundingClientRect();
@@ -38,7 +41,7 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
   }, [widget.pinned, widget.id, onFocus]);
 
   const handleResizeStart = useCallback((e: React.MouseEvent) => {
-    if (widget.pinned) return;
+    if (widget.pinned || widget.locked) return;
     e.preventDefault();
     e.stopPropagation();
     setIsResizing(true);
@@ -114,7 +117,7 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
   return (
     <div
       ref={widgetRef}
-      className="absolute flex flex-col overflow-hidden animate-fade-in"
+      className={`absolute flex flex-col overflow-hidden animate-fade-in ${microAnimations ? "widget-micro-animate" : ""}`}
       style={{
         left: widget.x + 56,
         top: widget.y,
@@ -135,7 +138,7 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
       <div
         className={`
           flex items-center gap-2 px-3 py-2 border-b
-          ${widget.pinned ? "" : "cursor-move"}
+          ${widget.pinned || widget.locked ? "" : "cursor-move"}
         `}
         onMouseDown={handleMouseDown}
         style={{
@@ -144,7 +147,7 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
         }}
         data-testid={`widget-header-${widget.id}`}
       >
-        {!widget.pinned && (
+        {!widget.pinned && !widget.locked && (
           <GripVertical className="w-3.5 h-3.5 text-white/20" />
         )}
         {isEditingTitle ? (
@@ -165,6 +168,32 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
             title={onTitleChange ? "Double-click to edit" : undefined}
           >
             {title}
+          </span>
+        )}
+        {onDuplicate && (
+          <button
+            onClick={() => onDuplicate(widget.id)}
+            className="w-6 h-6 rounded-md flex items-center justify-center text-white/30 transition-all duration-200 hover:bg-white/5 hover:text-white/50"
+            data-testid={`button-duplicate-${widget.id}`}
+            title="Duplicate"
+          >
+            <Copy className="w-3 h-3" />
+          </button>
+        )}
+        {onLock && (
+          <button
+            onClick={() => onLock(widget.id, !widget.locked)}
+            className="w-6 h-6 rounded-md flex items-center justify-center transition-all duration-200 hover:bg-white/5"
+            style={{ color: widget.locked ? "var(--neon-color)" : "rgba(255, 255, 255, 0.3)" }}
+            data-testid={`button-lock-${widget.id}`}
+            title={widget.locked ? "Unlock position" : "Lock position"}
+          >
+            {widget.locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+          </button>
+        )}
+        {widget.isTemporary && (
+          <span className="w-6 h-6 rounded-md flex items-center justify-center text-amber-400/50" title="Temporary widget">
+            <Clock className="w-3 h-3" />
           </span>
         )}
         <button
@@ -190,7 +219,7 @@ export function Widget({ widget, onUpdate, onRemove, onFocus, children, title, z
         {children}
       </div>
 
-      {!widget.pinned && (
+      {!widget.pinned && !widget.locked && (
         <div
           className="absolute bottom-1 right-1 w-4 h-4 cursor-se-resize flex items-center justify-center opacity-30 hover:opacity-60 transition-opacity"
           onMouseDown={handleResizeStart}

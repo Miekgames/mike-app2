@@ -1,44 +1,60 @@
-# Mike App V4
+# Mike App V5
 
 ## Overview
 
-Mike App V4 is a mobile-first personal OS-style web dashboard designed as a "calm cyber desk" - a minimal, dark, neon-themed workspace. It features a responsive layout with a collapsible emoji-based sidebar on desktop that transforms into a bottom dock on mobile, and a main canvas area for draggable/resizable widgets. The app prioritizes a futuristic, clean aesthetic with glassmorphism effects, neon accents, and smooth 60fps animations.
+Mike App V5 is a major evolution of the personal OS-style web dashboard, making MIKE "aware" with smart context features. It features a responsive layout with a collapsible emoji-based sidebar on desktop that transforms into a bottom dock on mobile, and a main canvas area for draggable/resizable widgets. The app prioritizes a futuristic, clean aesthetic with glassmorphism effects, neon accents, micro-animations, and smooth 60fps animations.
 
-## V4 Updates (January 2026)
+## V5 Updates (January 2026)
 
-### Addon Shop
-- Marketplace UI for browsing available addons
-- 4 categories: widgets, themes, tools, games
-- Install/uninstall system with state tracking
-- Coming Soon locked items for future features
+### Smart Context Engine
+- Time-of-day detection (morning/afternoon/evening/night)
+- Suggested widgets based on time and activity
+- Dynamic accent hue shifts throughout the day
+- Focus mode tracking and visual effects
 
-### Enhanced Settings Panel
-- Profile name customization
-- RGB accent color picker (0-360 hue slider)
-- Animation toggle
-- Glow intensity settings (low/medium/high)
-- Data export (JSON download)
-- Reset layout functionality
+### Widget Manager v2
+- Lock/unlock widget positions (prevents move/resize)
+- Duplicate widgets with offset positioning
+- Temporary widget indicator (Clock icon)
+- Widget folders system (create/delete/add/remove)
+- Widget presets for quick layouts
 
-### New Productivity Widgets
-- **News**: Latest headlines display with mock data
-- **Daily Stats**: Focus time, notes written, tasks completed, streak counter
-- **Workout**: Quick exercise routines with play/pause
-- **Focus Timer**: Pomodoro-style timer with presets (25/50/15 min)
+### Addon Shop v2
+- 5-star rating system with review counts
+- Official (blue badge) vs Community (purple) badges
+- Featured addon section with Crown badge
+- Version display and update indicators
 
-### Collapsible Sidebar Navigation
-- Emoji-based icons for visual clarity
-- Toggle between 56px collapsed and 192px expanded
-- Persistent navigation across pages
-- Quick access to all features
+### Enhanced Settings Panel v5
+- Dynamic Accent toggle (time-based color shifts)
+- Micro-Animations toggle (hover physics, elastic, pulse)
+- Focus Break toggle (suggest games after focus)
+- Haptic Feedback toggle
+- Experimental Widgets toggle (BETA badge)
+- Backup/Restore data buttons
+
+### Micro-Animations System
+- neonPulse keyframe animation
+- breathe animation for UI elements
+- elasticScale for widget creation
+- widget-micro-animate class with hover lift
+- hover-physics for buttons
+- focus-mode visual effects
+- Time-based glow adjustments
+
+### MiniGames v2 (Foundation)
+- Game score tracking system
+- High score retrieval per game
+- Focus break game suggestions
 
 ### App State Tracking
-- Storage key: `mike-app-state-v4`
-- Focus time total tracking
-- Notes written counter
-- Tasks completed counter
-- Installed addons array
-- Settings object with user preferences
+- Storage key: `mike-app-state-v5`
+- Automatic v4 to v5 migration system
+- APP_VERSION constant for versioning
+- Backup/restore failsafe
+- Context state (time, mode, suggestions)
+- Widget folders and presets
+- Game scores tracking
 
 ## User Preferences
 
@@ -60,7 +76,7 @@ Preferred communication style: Simple, everyday language.
 - **Storage**: In-memory storage (frontend uses localStorage)
 
 ### Widget System
-- 14 widget types: notes, applab, calendar, minigames, clock, weather, motivation, tasks, music, system, news, dailystats, workout, focustimer
+- 15 widget types: notes, applab, calendar, minigames, clock, weather, motivation, tasks, music, system, news, dailystats, workout, focustimer, custom
 - Widgets are typed entities with position, dimensions, and content
 - Draggable by header with 8px snap grid
 - Resizable via corner handles

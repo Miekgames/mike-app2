@@ -23,6 +23,7 @@ import { AddonShop } from "@/components/AddonShop";
 import { SettingsPanel } from "@/components/SettingsPanel";
 import { useAppState } from "@/hooks/useAppState";
 import { useMobile } from "@/hooks/useMobile";
+import { useContextEngine } from "@/hooks/useContextEngine";
 import type { WidgetType, Widget } from "@shared/schema";
 
 function generateId(): string {
@@ -62,7 +63,21 @@ export default function MikeApp() {
     addFocusTime,
     incrementNotesWritten,
     incrementTasksCompleted,
+    lockWidget,
+    duplicateWidget,
+    updateContext,
+    setFocusMode,
+    context,
+    backupData,
+    restoreBackup,
   } = useAppState();
+
+  const { timeOfDay, suggestedWidgets, getContextGreeting, adjustedHue } = useContextEngine({
+    context,
+    updateContext,
+    dynamicAccent: settings?.dynamicAccent ?? true,
+    baseHue: accentHue,
+  });
   
   const isMobile = useMobile();
   const [currentPage, setCurrentPage] = useState("dashboard");
@@ -118,6 +133,7 @@ export default function MikeApp() {
       dailystats: { width: 320, height: 280 },
       workout: { width: 280, height: 320 },
       focustimer: { width: 280, height: 360 },
+      custom: { width: 320, height: 280 },
     };
     
     const widgetTitles: Record<WidgetType, string> = {
@@ -135,6 +151,7 @@ export default function MikeApp() {
       dailystats: `Daily Stats`,
       workout: `Workout`,
       focustimer: `Focus Timer`,
+      custom: `Custom Widget`,
     };
 
     const baseX = isMobile ? 16 : 80;
@@ -174,7 +191,10 @@ export default function MikeApp() {
       onUpdate: updateWidget,
       onRemove: removeWidget,
       onFocus: bringToFront,
+      onLock: lockWidget,
+      onDuplicate: duplicateWidget,
       zIndex,
+      microAnimations: settings?.microAnimations ?? true,
     };
 
     switch (widget.type) {
@@ -215,16 +235,18 @@ export default function MikeApp() {
         return <FocusTimerWidget key={widget.id} {...commonProps} onFocusComplete={handleFocusComplete} />;
       case "calendar":
         return <ComingSoonWidget key={widget.id} {...commonProps} featureName="Calendar" />;
+      case "custom":
+        return <ComingSoonWidget key={widget.id} {...commonProps} featureName="Custom Widget (BETA)" />;
       default:
         return null;
     }
-  }, [updateWidget, removeWidget, bringToFront, streak, widgets.length, focusTimeTotal, notesWritten, tasksCompleted, handleFocusComplete, incrementTasksCompleted]);
+  }, [updateWidget, removeWidget, bringToFront, lockWidget, duplicateWidget, settings?.microAnimations, streak, widgets.length, focusTimeTotal, notesWritten, tasksCompleted, handleFocusComplete, incrementTasksCompleted]);
 
   const sidebarWidth = isMobile ? 0 : 192;
 
   return (
     <div
-      className="fixed inset-0 overflow-hidden noise-bg vignette"
+      className={`fixed inset-0 overflow-hidden noise-bg vignette ${context.focusModeActive ? "focus-mode-active" : ""}`}
       style={{
         background: `
           linear-gradient(165deg, 
@@ -235,6 +257,7 @@ export default function MikeApp() {
         `,
       }}
       data-testid="mike-app-container"
+      data-time={timeOfDay}
     >
       <div
         className="absolute inset-0 pointer-events-none"
@@ -300,7 +323,7 @@ export default function MikeApp() {
                 M
               </span>
             </div>
-            <h1 className="text-2xl font-semibold text-white/80 mb-2">Mike App V4</h1>
+            <h1 className="text-2xl font-semibold text-white/80 mb-2">Mike App V5</h1>
             <p className="text-white/40 max-w-xs text-sm mb-8">
               Your personal operating system. Calm, powerful, and addictive.
             </p>
@@ -394,6 +417,8 @@ export default function MikeApp() {
         onExportData={exportData}
         onImportData={importData}
         onResetLayout={resetLayout}
+        onBackupData={backupData}
+        onRestoreBackup={restoreBackup}
         accentHue={accentHue}
         onSetHue={setAccentHue}
       />

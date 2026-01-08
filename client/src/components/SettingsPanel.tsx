@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Download, Upload, RotateCcw, User } from "lucide-react";
+import { X, Download, Upload, RotateCcw, User, Sparkles, Zap, Moon, Brain, Vibrate, FlaskConical, Save } from "lucide-react";
 import type { Settings } from "@shared/schema";
 
 interface SettingsPanelProps {
@@ -10,6 +10,8 @@ interface SettingsPanelProps {
   onExportData: () => void;
   onImportData: (data: string) => void;
   onResetLayout: () => void;
+  onBackupData?: () => void;
+  onRestoreBackup?: () => boolean;
   accentHue: number;
   onSetHue: (hue: number) => void;
 }
@@ -22,10 +24,22 @@ export function SettingsPanel({
   onExportData,
   onImportData,
   onResetLayout,
+  onBackupData,
+  onRestoreBackup,
   accentHue,
   onSetHue,
 }: SettingsPanelProps) {
-  const safeSettings = settings || { profileName: "Mike", animationsEnabled: true, glowIntensity: "medium" as const };
+  const safeSettings = settings || { 
+    profileName: "Mike", 
+    animationsEnabled: true, 
+    glowIntensity: "medium" as const,
+    dynamicAccent: true,
+    microAnimations: true,
+    focusBreakEnabled: true,
+    focusBreakInterval: 25,
+    hapticFeedback: true,
+    experimentalWidgets: false,
+  };
   const [profileName, setProfileName] = useState(safeSettings.profileName || "Mike");
   const [importText, setImportText] = useState("");
 
@@ -67,7 +81,10 @@ export function SettingsPanel({
         >
           <div className="flex items-center gap-3">
             <span className="text-xl">{"\u2699\uFE0F"}</span>
-            <h2 className="text-base font-semibold text-white/90">Settings</h2>
+            <div>
+              <h2 className="text-base font-semibold text-white/90">Settings</h2>
+              <span className="text-[10px] text-white/40">v5.0</span>
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -146,10 +163,60 @@ export function SettingsPanel({
           </div>
 
           <div>
+            <h3 className="text-xs font-medium text-white/40 uppercase tracking-wider mb-3">Smart Features</h3>
+            <div className="space-y-3">
+              <label className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-white/40" />
+                  <span className="text-sm text-white/70">Dynamic Accent</span>
+                </div>
+                <button
+                  onClick={() => onUpdateSettings({ dynamicAccent: !safeSettings.dynamicAccent })}
+                  className={`w-10 h-6 rounded-full transition-colors duration-200 ${
+                    safeSettings.dynamicAccent !== false ? "bg-green-500/60" : "bg-white/10"
+                  }`}
+                  data-testid="toggle-dynamic-accent"
+                >
+                  <span
+                    className={`block w-4 h-4 rounded-full bg-white transition-transform duration-200 ${
+                      safeSettings.dynamicAccent !== false ? "translate-x-5" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </label>
+              <p className="text-[10px] text-white/30 -mt-1 ml-6">Color shifts based on time of day</p>
+
+              <label className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Moon className="w-4 h-4 text-white/40" />
+                  <span className="text-sm text-white/70">Focus Break</span>
+                </div>
+                <button
+                  onClick={() => onUpdateSettings({ focusBreakEnabled: !safeSettings.focusBreakEnabled })}
+                  className={`w-10 h-6 rounded-full transition-colors duration-200 ${
+                    safeSettings.focusBreakEnabled !== false ? "bg-green-500/60" : "bg-white/10"
+                  }`}
+                  data-testid="toggle-focus-break"
+                >
+                  <span
+                    className={`block w-4 h-4 rounded-full bg-white transition-transform duration-200 ${
+                      safeSettings.focusBreakEnabled !== false ? "translate-x-5" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </label>
+              <p className="text-[10px] text-white/30 -mt-1 ml-6">Suggest mini games after focus sessions</p>
+            </div>
+          </div>
+
+          <div>
             <h3 className="text-xs font-medium text-white/40 uppercase tracking-wider mb-3">Appearance</h3>
             <div className="space-y-3">
               <label className="flex items-center justify-between">
-                <span className="text-sm text-white/70">Animations</span>
+                <div className="flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-white/40" />
+                  <span className="text-sm text-white/70">Animations</span>
+                </div>
                 <button
                   onClick={() => onUpdateSettings({ animationsEnabled: !safeSettings.animationsEnabled })}
                   className={`w-10 h-6 rounded-full transition-colors duration-200 ${
@@ -160,6 +227,47 @@ export function SettingsPanel({
                   <span
                     className={`block w-4 h-4 rounded-full bg-white transition-transform duration-200 ${
                       safeSettings.animationsEnabled !== false ? "translate-x-5" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </label>
+
+              <label className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-white/40" />
+                  <span className="text-sm text-white/70">Micro-Animations</span>
+                </div>
+                <button
+                  onClick={() => onUpdateSettings({ microAnimations: !safeSettings.microAnimations })}
+                  className={`w-10 h-6 rounded-full transition-colors duration-200 ${
+                    safeSettings.microAnimations !== false ? "bg-green-500/60" : "bg-white/10"
+                  }`}
+                  data-testid="toggle-micro-animations"
+                >
+                  <span
+                    className={`block w-4 h-4 rounded-full bg-white transition-transform duration-200 ${
+                      safeSettings.microAnimations !== false ? "translate-x-5" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </label>
+              <p className="text-[10px] text-white/30 -mt-1 ml-6">Hover physics, elastic resize, neon pulse</p>
+
+              <label className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Vibrate className="w-4 h-4 text-white/40" />
+                  <span className="text-sm text-white/70">Haptic Feedback</span>
+                </div>
+                <button
+                  onClick={() => onUpdateSettings({ hapticFeedback: !safeSettings.hapticFeedback })}
+                  className={`w-10 h-6 rounded-full transition-colors duration-200 ${
+                    safeSettings.hapticFeedback !== false ? "bg-green-500/60" : "bg-white/10"
+                  }`}
+                  data-testid="toggle-haptic"
+                >
+                  <span
+                    className={`block w-4 h-4 rounded-full bg-white transition-transform duration-200 ${
+                      safeSettings.hapticFeedback !== false ? "translate-x-5" : "translate-x-1"
                     }`}
                   />
                 </button>
@@ -188,16 +296,55 @@ export function SettingsPanel({
           </div>
 
           <div>
+            <h3 className="text-xs font-medium text-white/40 uppercase tracking-wider mb-3">Experimental</h3>
+            <label className="flex items-center justify-between p-3 rounded-lg" style={{ background: "rgba(139, 92, 246, 0.1)", border: "1px solid rgba(139, 92, 246, 0.2)" }}>
+              <div className="flex items-center gap-2">
+                <FlaskConical className="w-4 h-4 text-violet-400" />
+                <div>
+                  <span className="text-sm text-white/70">Custom Widgets</span>
+                  <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-medium bg-violet-500/30 text-violet-300">BETA</span>
+                </div>
+              </div>
+              <button
+                onClick={() => onUpdateSettings({ experimentalWidgets: !safeSettings.experimentalWidgets })}
+                className={`w-10 h-6 rounded-full transition-colors duration-200 ${
+                  safeSettings.experimentalWidgets ? "bg-violet-500/60" : "bg-white/10"
+                }`}
+                data-testid="toggle-experimental"
+              >
+                <span
+                  className={`block w-4 h-4 rounded-full bg-white transition-transform duration-200 ${
+                    safeSettings.experimentalWidgets ? "translate-x-5" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </label>
+            <p className="text-[10px] text-white/30 mt-1">Enable JSON-based custom widget creation</p>
+          </div>
+
+          <div>
             <h3 className="text-xs font-medium text-white/40 uppercase tracking-wider mb-3">Data</h3>
             <div className="space-y-2">
-              <button
-                onClick={onExportData}
-                className="w-full flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm text-white/70 bg-white/5 hover:bg-white/8 transition-colors"
-                data-testid="button-export"
-              >
-                <Download className="w-4 h-4" />
-                Export Data (JSON)
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={onExportData}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm text-white/70 bg-white/5 hover:bg-white/8 transition-colors"
+                  data-testid="button-export"
+                >
+                  <Download className="w-4 h-4" />
+                  Export
+                </button>
+                {onBackupData && (
+                  <button
+                    onClick={onBackupData}
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm text-white/70 bg-white/5 hover:bg-white/8 transition-colors"
+                    data-testid="button-backup"
+                  >
+                    <Save className="w-4 h-4" />
+                    Backup
+                  </button>
+                )}
+              </div>
               
               <div className="space-y-2">
                 <textarea

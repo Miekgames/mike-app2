@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Download, Trash2, Lock, Sparkles } from "lucide-react";
+import { X, Download, Trash2, Lock, Sparkles, Star, Badge, Crown, RefreshCw } from "lucide-react";
 import type { Addon } from "@shared/schema";
 import { defaultAddons } from "@shared/schema";
 
@@ -13,11 +13,25 @@ interface AddonShopProps {
 
 const categories = ["all", "widgets", "themes", "tools", "games"] as const;
 
+function RatingStars({ rating }: { rating: number }) {
+  return (
+    <div className="flex items-center gap-0.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={`w-3 h-3 ${star <= rating ? "fill-amber-400 text-amber-400" : "text-white/20"}`}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function AddonShop({ isOpen, onClose, installedAddons, onInstall, onUninstall }: AddonShopProps) {
   const [selectedCategory, setSelectedCategory] = useState<typeof categories[number]>("all");
 
   if (!isOpen) return null;
 
+  const featuredAddon = defaultAddons.find(a => a.featured && !a.locked);
   const filteredAddons = selectedCategory === "all" 
     ? defaultAddons 
     : defaultAddons.filter(a => a.category === selectedCategory);
@@ -51,7 +65,10 @@ export function AddonShop({ isOpen, onClose, installedAddons, onInstall, onUnins
         >
           <div className="flex items-center gap-3">
             <span className="text-2xl">{"\u{1F6D2}"}</span>
-            <h2 className="text-lg font-semibold text-white/90">Addon Shop</h2>
+            <div>
+              <h2 className="text-lg font-semibold text-white/90">Addon Shop</h2>
+              <span className="text-xs text-white/40">v2.0</span>
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -61,6 +78,66 @@ export function AddonShop({ isOpen, onClose, installedAddons, onInstall, onUnins
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {featuredAddon && (
+          <div
+            className="mx-6 mt-4 p-4 rounded-xl relative overflow-hidden"
+            style={{
+              background: `linear-gradient(135deg, hsl(var(--neon-hue) 50% 15%), hsl(var(--neon-hue) 40% 10%))`,
+              border: `1px solid hsl(var(--neon-hue) 50% 30% / 0.3)`,
+            }}
+            data-testid="featured-addon"
+          >
+            <div className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium" style={{ background: "rgba(255, 215, 0, 0.2)", color: "#ffd700" }}>
+              <Crown className="w-3 h-3" />
+              Featured
+            </div>
+            <div className="flex items-center gap-4">
+              <div
+                className="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0"
+                style={{
+                  background: `linear-gradient(135deg, hsl(var(--neon-hue) 60% 30%), hsl(var(--neon-hue) 50% 25%))`,
+                  boxShadow: "var(--neon-glow)",
+                }}
+              >
+                <Sparkles className="w-6 h-6" style={{ color: "var(--neon-color)" }} />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-white font-medium">{featuredAddon.name}</h3>
+                <p className="text-white/50 text-sm">{featuredAddon.description}</p>
+                <div className="flex items-center gap-3 mt-2">
+                  {featuredAddon.rating && (
+                    <div className="flex items-center gap-1.5">
+                      <RatingStars rating={Math.round(featuredAddon.rating)} />
+                      <span className="text-xs text-white/50">({featuredAddon.reviewCount})</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  if (!featuredAddon.locked) {
+                    if (installedAddons.includes(featuredAddon.id)) {
+                      onUninstall(featuredAddon.id);
+                    } else {
+                      onInstall(featuredAddon.id);
+                    }
+                  }
+                }}
+                className="px-4 py-2 rounded-lg text-sm font-medium transition-all"
+                style={{
+                  background: installedAddons.includes(featuredAddon.id) 
+                    ? "rgba(239, 68, 68, 0.2)" 
+                    : `hsl(var(--neon-hue) 60% 40%)`,
+                  color: installedAddons.includes(featuredAddon.id) ? "#ef4444" : "white",
+                }}
+                data-testid={`featured-${installedAddons.includes(featuredAddon.id) ? "uninstall" : "install"}`}
+              >
+                {installedAddons.includes(featuredAddon.id) ? "Remove" : "Install"}
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="flex gap-2 px-6 py-3 border-b" style={{ borderColor: "rgba(255, 255, 255, 0.06)" }}>
           {categories.map((cat) => (
@@ -87,7 +164,7 @@ export function AddonShop({ isOpen, onClose, installedAddons, onInstall, onUnins
           ))}
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[calc(80vh-140px)] scrollbar-hide">
+        <div className="p-6 overflow-y-auto max-h-[calc(80vh-200px)] scrollbar-hide">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {filteredAddons.map((addon) => {
               const isInstalled = installedAddons.includes(addon.id);
@@ -95,7 +172,7 @@ export function AddonShop({ isOpen, onClose, installedAddons, onInstall, onUnins
               return (
                 <div
                   key={addon.id}
-                  className="relative rounded-xl p-4 transition-all duration-300 group"
+                  className={`relative rounded-xl p-4 transition-all duration-300 group ${addon.locked ? "opacity-60" : ""}`}
                   style={{
                     background: "rgba(255, 255, 255, 0.02)",
                     border: "1px solid rgba(255, 255, 255, 0.06)",
@@ -110,23 +187,57 @@ export function AddonShop({ isOpen, onClose, installedAddons, onInstall, onUnins
                     }}
                   />
                   
+                  {addon.locked && (
+                    <div className="absolute top-3 right-3 w-6 h-6 rounded-full flex items-center justify-center" style={{ background: "rgba(255, 255, 255, 0.05)" }}>
+                      <Lock className="w-3 h-3 text-white/30" />
+                    </div>
+                  )}
+                  
                   <div className="relative flex items-start gap-3">
                     <div
                       className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
                       style={{
                         background: `linear-gradient(135deg, hsl(var(--neon-hue) 40% 20%), hsl(var(--neon-hue) 30% 15%))`,
-                        boxShadow: "var(--neon-glow-subtle)",
+                        boxShadow: addon.locked ? "none" : "var(--neon-glow-subtle)",
                       }}
                     >
-                      <Sparkles className="w-5 h-5" style={{ color: "var(--neon-color)" }} />
+                      <Sparkles className="w-5 h-5" style={{ color: addon.locked ? "rgba(255,255,255,0.3)" : "var(--neon-color)" }} />
                     </div>
                     
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-sm font-medium text-white/90 truncate">{addon.name}</h3>
-                        {addon.locked && <Lock className="w-3 h-3 text-white/30" />}
+                        {addon.official && (
+                          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: "rgba(59, 130, 246, 0.2)", color: "#60a5fa" }}>
+                            <Badge className="w-2.5 h-2.5" />
+                            Official
+                          </span>
+                        )}
+                        {!addon.official && !addon.locked && (
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium" style={{ background: "rgba(139, 92, 246, 0.2)", color: "#a78bfa" }}>
+                            Community
+                          </span>
+                        )}
                       </div>
-                      <p className="text-xs text-white/40 mt-0.5 line-clamp-2">{addon.description}</p>
+                      <p className="text-xs text-white/40 mt-1 line-clamp-2">{addon.description}</p>
+                      
+                      <div className="flex items-center gap-3 mt-2">
+                        {addon.rating && !addon.locked && (
+                          <div className="flex items-center gap-1">
+                            <RatingStars rating={Math.round(addon.rating)} />
+                            <span className="text-[10px] text-white/40">({addon.reviewCount})</span>
+                          </div>
+                        )}
+                        {addon.version && (
+                          <span className="text-[10px] text-white/30">v{addon.version}</span>
+                        )}
+                        {addon.hasUpdate && isInstalled && (
+                          <span className="flex items-center gap-0.5 text-[10px] text-amber-400">
+                            <RefreshCw className="w-2.5 h-2.5" />
+                            Update
+                          </span>
+                        )}
+                      </div>
                       
                       <div className="flex items-center gap-2 mt-3">
                         <span

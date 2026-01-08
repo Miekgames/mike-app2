@@ -1,8 +1,36 @@
 import { useState, useEffect, useCallback } from "react";
-import type { Widget, Theme, AppState, Setup, Settings } from "@shared/schema";
-import { defaultAppState, themes, appStateSchema, themeHues } from "@shared/schema";
+import type { Widget, Theme, AppState, Setup, Settings, ContextState, WidgetFolder, GameScore } from "@shared/schema";
+import { defaultAppState, themes, appStateSchema, themeHues, APP_VERSION } from "@shared/schema";
 
-const STORAGE_KEY = "mike-app-state-v4";
+const STORAGE_KEY = "mike-app-state-v5";
+const V4_STORAGE_KEY = "mike-app-state-v4";
+
+function migrateV4toV5(v4State: AppState): AppState {
+  return {
+    ...defaultAppState,
+    ...v4State,
+    version: APP_VERSION,
+    settings: {
+      ...defaultAppState.settings,
+      ...v4State.settings,
+      dynamicAccent: true,
+      microAnimations: true,
+      focusBreakEnabled: true,
+      focusBreakInterval: 25,
+      hapticFeedback: true,
+      experimentalWidgets: false,
+    },
+    widgetFolders: [],
+    widgetPresets: [],
+    gameScores: [],
+    context: {
+      currentMode: undefined,
+      timeOfDay: undefined,
+      focusModeActive: false,
+    },
+    appLabProjects: [],
+  };
+}
 
 function loadState(): AppState {
   try {
@@ -14,6 +42,15 @@ function loadState(): AppState {
         return result.data;
       }
       console.warn("Invalid stored state, using defaults:", result.error);
+    }
+    
+    const v4Stored = localStorage.getItem(V4_STORAGE_KEY);
+    if (v4Stored) {
+      console.log("Migrating from V4 to V5...");
+      const parsed = JSON.parse(v4Stored);
+      const migrated = migrateV4toV5(parsed);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
     }
   } catch (e) {
     console.error("Failed to load state:", e);
@@ -237,6 +274,166 @@ export function useAppState() {
     }));
   }, []);
 
+  const lockWidget = useCallback((id: string, locked: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      widgets: prev.widgets.map((w) =>
+        w.id === id ? { ...w, locked } : w
+      ),
+    }));
+  }, []);
+
+  const duplicateWidget = useCallback((id: string) => {
+    setState((prev) => {
+      const widget = prev.widgets.find((w) => w.id === id);
+      if (!widget) return prev;
+      const newWidget: Widget = {
+        ...widget,
+        id: Math.random().toString(36).substring(2, 15),
+        x: widget.x + 24,
+        y: widget.y + 24,
+        locked: false,
+      };
+      return {
+        ...prev,
+        widgets: [...prev.widgets, newWidget],
+      };
+    });
+  }, []);
+
+  const setWidgetTemporary = useCallback((id: string, isTemporary: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      widgets: prev.widgets.map((w) =>
+        w.id === id ? { ...w, isTemporary } : w
+      ),
+    }));
+  }, []);
+
+  const clearTemporaryWidgets = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      widgets: prev.widgets.filter((w) => !w.isTemporary),
+    }));
+  }, []);
+
+  const saveWidgetPreset = useCallback((widget: Widget) => {
+    const preset: Widget = { ...widget, id: Math.random().toString(36).substring(2, 15) };
+    setState((prev) => ({
+      ...prev,
+      widgetPresets: [...(prev.widgetPresets || []), preset],
+    }));
+  }, []);
+
+  const deleteWidgetPreset = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      widgetPresets: (prev.widgetPresets || []).filter((p) => p.id !== id),
+    }));
+  }, []);
+
+  const createFolder = useCallback((name: string, widgetIds: string[] = []) => {
+    const folder: WidgetFolder = {
+      id: Math.random().toString(36).substring(2, 15),
+      name,
+      widgetIds,
+      collapsed: false,
+    };
+    setState((prev) => ({
+      ...prev,
+      widgetFolders: [...(prev.widgetFolders || []), folder],
+    }));
+  }, []);
+
+  const deleteFolder = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      widgetFolders: (prev.widgetFolders || []).filter((f) => f.id !== id),
+      widgets: prev.widgets.map((w) =>
+        w.folderId === id ? { ...w, folderId: undefined } : w
+      ),
+    }));
+  }, []);
+
+  const addWidgetToFolder = useCallback((widgetId: string, folderId: string) => {
+    setState((prev) => ({
+      ...prev,
+      widgets: prev.widgets.map((w) =>
+        w.id === widgetId ? { ...w, folderId } : w
+      ),
+      widgetFolders: (prev.widgetFolders || []).map((f) =>
+        f.id === folderId ? { ...f, widgetIds: [...f.widgetIds, widgetId] } : f
+      ),
+    }));
+  }, []);
+
+  const removeWidgetFromFolder = useCallback((widgetId: string) => {
+    setState((prev) => ({
+      ...prev,
+      widgets: prev.widgets.map((w) =>
+        w.id === widgetId ? { ...w, folderId: undefined } : w
+      ),
+      widgetFolders: (prev.widgetFolders || []).map((f) => ({
+        ...f,
+        widgetIds: f.widgetIds.filter((id) => id !== widgetId),
+      })),
+    }));
+  }, []);
+
+  const updateContext = useCallback((context: Partial<ContextState>) => {
+    setState((prev) => ({
+      ...prev,
+      context: { ...prev.context, ...context },
+    }));
+  }, []);
+
+  const setFocusMode = useCallback((active: boolean) => {
+    setState((prev) => ({
+      ...prev,
+      context: { ...prev.context, focusModeActive: active },
+    }));
+  }, []);
+
+  const addGameScore = useCallback((gameId: string, score: number) => {
+    const newScore: GameScore = {
+      gameId,
+      score,
+      date: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      gameScores: [...(prev.gameScores || []), newScore],
+    }));
+  }, []);
+
+  const getHighScore = useCallback((gameId: string) => {
+    const scores = state.gameScores?.filter((s) => s.gameId === gameId) || [];
+    return scores.length > 0 ? Math.max(...scores.map((s) => s.score)) : 0;
+  }, [state.gameScores]);
+
+  const backupData = useCallback(() => {
+    const backup = JSON.stringify(state, null, 2);
+    localStorage.setItem(`${STORAGE_KEY}-backup`, backup);
+    return backup;
+  }, [state]);
+
+  const restoreBackup = useCallback(() => {
+    try {
+      const backup = localStorage.getItem(`${STORAGE_KEY}-backup`);
+      if (backup) {
+        const parsed = JSON.parse(backup);
+        const result = appStateSchema.safeParse(parsed);
+        if (result.success) {
+          setState(result.data);
+          return true;
+        }
+      }
+    } catch (e) {
+      console.error("Failed to restore backup:", e);
+    }
+    return false;
+  }, []);
+
   return {
     widgets: state.widgets,
     theme: state.theme,
@@ -249,6 +446,11 @@ export function useAppState() {
     focusTimeTotal: state.focusTimeTotal || 0,
     notesWritten: state.notesWritten || 0,
     tasksCompleted: state.tasksCompleted || 0,
+    widgetFolders: state.widgetFolders || [],
+    widgetPresets: state.widgetPresets || [],
+    gameScores: state.gameScores || [],
+    context: state.context || defaultAppState.context!,
+    appLabProjects: state.appLabProjects || [],
     addWidget,
     updateWidget,
     removeWidget,
@@ -270,5 +472,21 @@ export function useAppState() {
     addFocusTime,
     incrementNotesWritten,
     incrementTasksCompleted,
+    lockWidget,
+    duplicateWidget,
+    setWidgetTemporary,
+    clearTemporaryWidgets,
+    saveWidgetPreset,
+    deleteWidgetPreset,
+    createFolder,
+    deleteFolder,
+    addWidgetToFolder,
+    removeWidgetFromFolder,
+    updateContext,
+    setFocusMode,
+    addGameScore,
+    getHighScore,
+    backupData,
+    restoreBackup,
   };
 }

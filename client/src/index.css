@@ -258,3 +258,90 @@
 .animate-slide-in {
   animation: slideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* V5 Micro-Animations */
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: var(--neon-glow-subtle);
+  }
+  50% {
+    box-shadow: var(--neon-glow);
+  }
+}
+
+@keyframes breathe {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(0.998);
+  }
+}
+
+@keyframes elasticScale {
+  0% {
+    transform: scale(0.9);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.widget-micro-animate {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), 
+              box-shadow 0.3s ease;
+}
+
+.widget-micro-animate:hover {
+  transform: translateY(-1px);
+}
+
+.widget-micro-animate:active {
+  transform: scale(0.995);
+}
+
+.neon-pulse-active {
+  animation: neonPulse 2s ease-in-out infinite;
+}
+
+.ui-breathe {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+.elastic-enter {
+  animation: elasticScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Hover physics for buttons */
+.hover-physics {
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hover-physics:hover {
+  transform: scale(1.02);
+}
+
+.hover-physics:active {
+  transform: scale(0.98);
+}
+
+/* Focus mode visual effect */
+.focus-mode-active {
+  --neon-glow: 0 0 4px hsl(var(--neon-hue) 60% 50% / 0.2);
+  --neon-glow-strong: 0 0 8px hsl(var(--neon-hue) 60% 50% / 0.2);
+}
+
+/* Context-aware time-based glow adjustments */
+[data-time="night"] {
+  --neon-glow: 0 0 6px hsl(var(--neon-hue) 80% 40% / 0.3);
+  --neon-glow-strong: 0 0 10px hsl(var(--neon-hue) 80% 40% / 0.4);
+}
+
+[data-time="morning"] {
+  --neon-glow: 0 0 10px hsl(var(--neon-hue) 90% 55% / 0.5);
+}
